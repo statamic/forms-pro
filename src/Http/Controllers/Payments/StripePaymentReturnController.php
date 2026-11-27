@@ -27,7 +27,7 @@ class StripePaymentReturnController extends Controller
     /**
      * Stripe adds these to the return URL when it sends the visitor back from their bank.
      */
-    private const STRIPE_QUERY = ['payment_intent', 'payment_intent_client_secret', 'redirect_status'];
+    private const array STRIPE_QUERY = ['payment_intent', 'payment_intent_client_secret', 'redirect_status'];
 
     public function __invoke(Request $request, $form, string $submission, StripeClient $stripe, FinalizePaidSubmission $finalize)
     {

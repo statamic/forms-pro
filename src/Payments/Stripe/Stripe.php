@@ -12,7 +12,7 @@ class Stripe
      * Methods that take days to clear (bank debits and vouchers), and methods that
      * can't be used when the payment details are collected before the PaymentIntent.
      */
-    public const EXCLUDED_PAYMENT_METHOD_TYPES = [
+    public const array EXCLUDED_PAYMENT_METHOD_TYPES = [
         'acss_debit',
         'au_becs_debit',
         'bacs_debit',
