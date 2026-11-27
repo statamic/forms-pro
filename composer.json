@@ -22,7 +22,8 @@
         }
     },
     "require": {
-        "statamic/cms": "^6.44"
+        "statamic/cms": "dev-submission-finalizing-event as 6.99.0",
+        "stripe/stripe-php": "^20.0"
     },
     "require-dev": {
         "orchestra/testbench": "^10.0 || ^11.0",
