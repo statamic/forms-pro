@@ -26,7 +26,6 @@ export function toMinorUnits(value, decimals) {
 
     const minor = Number.isFinite(amount) && amount > 0 ? Math.round(amount * 10 ** decimals) : 0;
 
-    // Stripe takes up to eight digits.
     return minor <= 99999999 ? minor : 0;
 }
 
@@ -49,11 +48,6 @@ export function isConfirmUrl(config, url) {
     return pathname.startsWith(before + '/') && pathname.endsWith('/' + after);
 }
 
-/**
- * Fetches the signed confirm URL the server returned, confirms the payment in the browser,
- * then goes to the return URL, which finalizes the submission and sends the visitor on.
- * Redirect-based methods (iDEAL, PayPal, bank 3DS) leave the page and come back to it themselves.
- */
 export async function confirm(stripe, elements, confirmUrl) {
     const response = await fetch(confirmUrl, {
         headers: { Accept: 'application/json' },

@@ -23,9 +23,6 @@ class StripePayment extends Fieldtype
 
     protected $icon = 'credit-card';
 
-    /**
-     * The payment is set by Forms Pro once it's been started. Anything the browser posts is ignored.
-     */
     public function process($data)
     {
         return null;
@@ -109,9 +106,6 @@ class StripePayment extends Fieldtype
         return file_exists($path) ? substr(md5_file($path), 0, 8) : null;
     }
 
-    /**
-     * Works out the amount from the submission's data, never from what the browser says.
-     */
     public function amount(Submission $submission): int
     {
         $amount = $this->config('amount_type') === 'field'
@@ -121,11 +115,6 @@ class StripePayment extends Fieldtype
         return max(0, $this->toMinorUnits($amount));
     }
 
-    /**
-     * Core only checks field conditions in the browser, so they're checked again here,
-     * using the same operators as page rules. Custom conditions can't be checked on
-     * the server, so a field that uses them is treated as visible.
-     */
     public function isVisible(Submission $submission): bool
     {
         $data = $submission->data()->all();

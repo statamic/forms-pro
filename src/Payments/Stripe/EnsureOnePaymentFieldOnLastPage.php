@@ -10,10 +10,6 @@ use Statamic\FormsPro\Fieldtypes\StripePayment;
 
 use function Statamic\trans as __;
 
-/**
- * The payment is taken when the form is finalized, so it has to be the last thing
- * the visitor fills in, and a form can only take one payment.
- */
 class EnsureOnePaymentFieldOnLastPage
 {
     public function handle(FormSaving $event): void

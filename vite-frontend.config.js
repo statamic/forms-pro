@@ -2,7 +2,6 @@ import { defineConfig } from 'vite';
 import path from 'path';
 
 const bundles = {
-    // Published by developers with the forms-pro-frontend tag.
     frontend: {
         outDir: 'resources/dist-frontend/js',
         entry: 'resources/js/frontend.js',
@@ -11,7 +10,6 @@ const bundles = {
         format: 'umd',
     },
 
-    // Loaded by the payment field's view and served by Forms Pro, so it ships with releases.
     payments: {
         outDir: 'resources/dist/frontend',
         entry: 'resources/js/frontend-payments.js',

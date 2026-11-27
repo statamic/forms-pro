@@ -4,10 +4,6 @@ const payments = new WeakMap();
 
 class PaymentError extends Error {}
 
-/**
- * Mounts Stripe's Payment Element into each payment field on the page.
- * The field's view loads this script itself, so templates don't need changing.
- */
 export function init(root = document) {
     root.querySelectorAll('[data-forms-pro-payment]').forEach((container) => {
         const form = container.closest('form');
@@ -88,18 +84,10 @@ function isVisible(element) {
     return element.offsetParent !== null || element.getClientRects().length > 0;
 }
 
-/**
- * Whether submitting this form should take a payment. The server decides for itself,
- * so this only decides whether the browser needs to collect payment details first.
- */
 export function isActive(form) {
     return payments.get(form)?.isActive ?? false;
 }
 
-/**
- * Validates the payment details and opens the wallet sheet for Apple Pay and Google Pay.
- * Throws when the details are incomplete; Stripe shows the error in the Element.
- */
 export async function prepare(form) {
     const payment = payments.get(form);
 
@@ -112,10 +100,6 @@ export async function prepare(form) {
     if (error) throw new PaymentError(error.message);
 }
 
-/**
- * Takes the JSON response from submitting the form, and confirms the payment.
- * Returns false when the server didn't hold the submission for payment.
- */
 export async function complete(form, response) {
     const payment = payments.get(form);
 
@@ -135,15 +119,6 @@ export function isPaymentError(error) {
     return error instanceof PaymentError;
 }
 
-/**
- * Forms without their own JavaScript are submitted with AJAX, so the payment can be
- * confirmed on the page. When validation fails, the form is submitted again natively,
- * so the errors render in the template's own markup exactly as they would otherwise.
- * Nothing has been created at that point, as core validates before holding anything.
- *
- * This listens on the document, so a form's own submit handler runs first. Forms that
- * submit with their own JavaScript call preventDefault() and use prepare() and complete().
- */
 async function handleSubmit(e) {
     const form = e.target;
 

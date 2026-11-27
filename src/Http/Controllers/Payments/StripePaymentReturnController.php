@@ -18,15 +18,8 @@ use Stripe\StripeClient;
 
 use function Statamic\trans as __;
 
-/**
- * Every payment finishes here, whether it was confirmed on the page or the
- * visitor was sent off to their bank, PayPal and so on, and then came back.
- */
 class StripePaymentReturnController extends Controller
 {
-    /**
-     * Stripe adds these to the return URL when it sends the visitor back from their bank.
-     */
     private const array STRIPE_QUERY = ['payment_intent', 'payment_intent_client_secret', 'redirect_status'];
 
     public function __invoke(Request $request, $form, string $submission, StripeClient $stripe, FinalizePaidSubmission $finalize)
@@ -78,7 +71,6 @@ class StripePaymentReturnController extends Controller
 
         $this->markAsFailed($submission, $field->handle());
 
-        // Only card errors are written for customers. Others, like a failed bank redirect, are for developers.
         $error = $paymentIntent->last_payment_error;
 
         return $destination->failed(

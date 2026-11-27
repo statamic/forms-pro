@@ -16,10 +16,6 @@ use Stripe\StripeClient;
 use Stripe\Webhook;
 use UnexpectedValueException;
 
-/**
- * Backs up the return route, for visitors who pay and then close the tab,
- * and keeps refunds made in the Stripe dashboard in sync.
- */
 class StripeWebhookController extends Controller
 {
     public function __construct(private StripeClient $stripe, private FinalizePaidSubmission $finalize) {}
@@ -86,7 +82,6 @@ class StripeWebhookController extends Controller
         $field = Stripe::field($submission->form())->handle();
         $payment = $submission->get($field);
 
-        // Refunds made in the control panel already have a date, and Stripe confirms them here too.
         $submission->set($field, [
             ...$payment,
             'status' => PaymentStatus::Refunded->value,
@@ -96,10 +91,6 @@ class StripeWebhookController extends Controller
         $submission->saveQuietly();
     }
 
-    /**
-     * Payments that weren't started by Forms Pro, or by another site using the same
-     * Stripe account, don't have a matching submission and are ignored.
-     */
     private function submissionFor(PaymentIntent $paymentIntent): ?Submission
     {
         $form = Form::find($paymentIntent->metadata['form'] ?? null);

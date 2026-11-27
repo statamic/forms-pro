@@ -14,10 +14,6 @@ use Stripe\StripeClient;
 
 use function Statamic\trans as __;
 
-/**
- * Holds a submission as a partial until its payment succeeds, so that
- * emails and connections only run once the visitor has paid.
- */
 class HoldSubmissionForPayment
 {
     public function __construct(private StripeClient $stripe) {}
@@ -79,10 +75,6 @@ class HoldSubmissionForPayment
         ]));
     }
 
-    /**
-     * Resubmitting the form after a declined payment starts a new payment, so the
-     * previous one is cancelled and can't be completed later in another tab.
-     */
     private function cancelPreviousPayment(Submission $submission): int
     {
         if (! $previous = HeldSubmission::previous($submission->form())) {

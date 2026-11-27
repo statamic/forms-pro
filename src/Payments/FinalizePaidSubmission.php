@@ -6,12 +6,6 @@ use Illuminate\Support\Facades\Cache;
 use Statamic\Contracts\Forms\Form;
 use Statamic\Contracts\Forms\Submission;
 
-/**
- * Finalizes a held submission once its payment has succeeded.
- *
- * The return route and the webhook can both arrive at once, so this takes a
- * lock and does nothing when the submission has already been finalized.
- */
 class FinalizePaidSubmission
 {
     public function handle(Form $form, string $id, string $field, array $payment): ?Submission
@@ -29,8 +23,6 @@ class FinalizePaidSubmission
                 'status' => PaymentStatus::Paid->value,
             ]);
 
-            // Forms that don't store submissions delete them once they're finalized, so the
-            // return route needs to know where to go if the webhook finalizes it first.
             if (! $form->store()) {
                 Cache::put(static::destinationKey($id), Destination::of($submission)->toArray(), now()->addDay());
             }

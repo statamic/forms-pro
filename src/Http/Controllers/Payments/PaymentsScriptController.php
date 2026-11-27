@@ -5,9 +5,6 @@ namespace Statamic\FormsPro\Http\Controllers\Payments;
 use Statamic\Exceptions\NotFoundHttpException;
 use Statamic\Http\Controllers\Controller;
 
-/**
- * Serves the payment field's JavaScript, so it works without publishing any assets.
- */
 class PaymentsScriptController extends Controller
 {
     public function __invoke()

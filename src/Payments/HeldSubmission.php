@@ -5,10 +5,6 @@ namespace Statamic\FormsPro\Payments;
 use Statamic\Contracts\Forms\Form;
 use Statamic\Contracts\Forms\Submission;
 
-/**
- * Keeps track of the submission held for payment in the visitor's session,
- * so a retry can cancel the previous payment and the form can be refilled.
- */
 class HeldSubmission
 {
     public static function remember(Submission $submission, string $payment, int $attempt): void
@@ -25,10 +21,6 @@ class HeldSubmission
         return session()->get(static::key($form));
     }
 
-    /**
-     * Makes the held submission the form's partial submission, so the form is
-     * refilled with the visitor's answers and a multi-page form can resume it.
-     */
     public static function resume(Submission $submission): void
     {
         session()->put("form.{$submission->form()->handle()}.partial_submission", $submission->id());

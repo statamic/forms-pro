@@ -12,11 +12,6 @@ use Statamic\FormsPro\AutomagicForms\AutomagicForms;
 
 use function Statamic\trans as __;
 
-/**
- * Where a held submission sends the user once its payment has finished,
- * recreating what core's FormController or the AutomagicFormController
- * would have done had the submission been finalized straight away.
- */
 class Destination
 {
     public function __construct(
