@@ -1,10 +1,19 @@
 <script setup>
 import { Fieldtype } from '@statamic/cms';
-import { Badge, Button, ConfirmationModal, Description, ErrorMessage, injectPublishContext } from '@statamic/cms/ui';
+import {
+    Button,
+    ConfirmationModal,
+    Description,
+    Dropdown,
+    DropdownItem,
+    DropdownMenu,
+    ErrorMessage,
+    injectPublishContext,
+} from '@statamic/cms/ui';
 import axios from 'axios';
 import { computed, inject, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
 import { confirm, elementsOptions, isConfirmUrl, loadStripe, toMinorUnits } from '../../frontend/payments/stripe';
-import { statusColor } from './stripePaymentStatus';
+import { statusDot } from './stripePaymentStatus';
 
 const emit = defineEmits(Fieldtype.emits);
 const props = defineProps(Fieldtype.props);
@@ -22,6 +31,7 @@ const confirmingRefund = ref(false);
 
 const config = computed(() => props.meta.stripe);
 const collecting = computed(() => payments !== null && !payment.value?.intent);
+const canRefund = computed(() => props.meta.refund_url && payment.value?.status === 'paid');
 
 const amount = computed(() => {
     if (!config.value.amount_field) return config.value.amount;
@@ -118,44 +128,42 @@ onBeforeUnmount(() => {
         <ErrorMessage v-if="error" :text="error" class="mt-2" />
     </div>
 
-    <div v-else-if="payment" class="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <dl class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-            <div>
-                <dt class="text-gray-500">{{ __('forms-pro::fieldtypes.stripe_payment.amount') }}</dt>
-                <dd class="font-medium">{{ meta.formatted_amount }}</dd>
-            </div>
-            <div v-if="payment.method">
-                <dt class="text-gray-500">{{ __('forms-pro::fieldtypes.stripe_payment.method') }}</dt>
-                <dd class="font-medium">{{ payment.method }}</dd>
-            </div>
-            <div>
-                <dt class="text-gray-500">{{ __('forms-pro::fieldtypes.stripe_payment.status') }}</dt>
-                <dd>
-                    <Badge
-                        :color="statusColor(payment.status)"
-                        :text="__(`forms-pro::fieldtypes.stripe_payment.statuses.${payment.status}`)"
-                        pill
-                    />
-                </dd>
-            </div>
-        </dl>
+    <div
+        v-else-if="payment"
+        class="shadow-ui-sm flex w-full items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm dark:border-gray-700 dark:bg-gray-900"
+    >
+        <span class="size-2 shrink-0 rounded-full" :class="statusDot(payment.status)" />
 
-        <div class="ms-auto flex gap-2">
-            <Button
-                v-if="meta.dashboard_url"
-                :href="meta.dashboard_url"
-                target="_blank"
-                size="sm"
-                icon-append="external-link"
-                :text="__('forms-pro::messages.payment_view_in_stripe')"
+        <div class="line-clamp-1 text-gray-600 dark:text-gray-300">
+            {{ meta.formatted_amount }}
+            <span v-if="payment.method" class="text-gray-500 dark:text-gray-400">· {{ payment.method }}</span>
+        </div>
+
+        <div class="flex flex-1 items-center justify-end gap-2">
+            <div
+                class="text-2xs tracking-tight whitespace-nowrap text-gray-500"
+                v-text="__(`forms-pro::fieldtypes.stripe_payment.statuses.${payment.status}`)"
             />
-            <Button
-                v-if="meta.refund_url && payment.status === 'paid'"
-                size="sm"
-                variant="danger"
-                :text="__('forms-pro::messages.payment_refund')"
-                @click="confirmingRefund = true"
-            />
+
+            <Dropdown v-if="meta.dashboard_url || canRefund">
+                <template #trigger>
+                    <Button icon="dots" variant="ghost" size="xs" :aria-label="__('Open dropdown menu')" />
+                </template>
+                <DropdownMenu>
+                    <DropdownItem
+                        v-if="meta.dashboard_url"
+                        :text="__('forms-pro::messages.payment_view_in_stripe')"
+                        :href="meta.dashboard_url"
+                        target="_blank"
+                    />
+                    <DropdownItem
+                        v-if="canRefund"
+                        :text="__('forms-pro::messages.payment_refund')"
+                        variant="destructive"
+                        @click="confirmingRefund = true"
+                    />
+                </DropdownMenu>
+            </Dropdown>
         </div>
 
         <ConfirmationModal
