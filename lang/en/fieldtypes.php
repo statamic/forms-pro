@@ -20,6 +20,7 @@ return [
             'failed' => 'Failed',
             'refunded' => 'Refunded',
         ],
+        'refunded_on' => 'Refunded :date',
         'amount' => 'Amount',
         'method' => 'Method',
         'status' => 'Status',

@@ -26,7 +26,11 @@ class RefundStripePaymentController extends CpController
             ['idempotency_key' => "forms-pro-refund-{$payment['intent']}"],
         );
 
-        $submission->set($field, $payment = [...$payment, 'status' => PaymentStatus::Refunded->value]);
+        $submission->set($field, $payment = [
+            ...$payment,
+            'status' => PaymentStatus::Refunded->value,
+            'refunded_at' => now()->timestamp,
+        ]);
 
         $submission->saveQuietly();
 

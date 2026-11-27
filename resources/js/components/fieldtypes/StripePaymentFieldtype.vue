@@ -1,5 +1,5 @@
 <script setup>
-import { Fieldtype } from '@statamic/cms';
+import { DateFormatter, Fieldtype } from '@statamic/cms';
 import {
     Button,
     ConfirmationModal,
@@ -32,6 +32,16 @@ const confirmingRefund = ref(false);
 const config = computed(() => props.meta.stripe);
 const collecting = computed(() => payments !== null && !payment.value?.intent);
 const canRefund = computed(() => props.meta.refund_url && payment.value?.status === 'paid');
+
+const hint = computed(() => {
+    if (payment.value.status === 'refunded' && payment.value.refunded_at) {
+        return __('forms-pro::fieldtypes.stripe_payment.refunded_on', {
+            date: DateFormatter.format(payment.value.refunded_at * 1000, 'date'),
+        });
+    }
+
+    return __(`forms-pro::fieldtypes.stripe_payment.statuses.${payment.value.status}`);
+});
 
 const amount = computed(() => {
     if (!config.value.amount_field) return config.value.amount;
@@ -140,10 +150,7 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="flex flex-1 items-center justify-end gap-2">
-            <div
-                class="text-2xs tracking-tight whitespace-nowrap text-gray-500"
-                v-text="__(`forms-pro::fieldtypes.stripe_payment.statuses.${payment.status}`)"
-            />
+            <div class="text-2xs tracking-tight whitespace-nowrap text-gray-500" v-text="hint" />
 
             <Dropdown v-if="meta.dashboard_url || canRefund">
                 <template #trigger>

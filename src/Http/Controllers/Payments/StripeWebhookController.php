@@ -79,9 +79,21 @@ class StripeWebhookController extends Controller
 
         $paymentIntent = $this->stripe->paymentIntents->retrieve($charge->payment_intent);
 
-        if ($submission = $this->submissionFor($paymentIntent)) {
-            $this->setStatus($submission, PaymentStatus::Refunded);
+        if (! $submission = $this->submissionFor($paymentIntent)) {
+            return;
         }
+
+        $field = Stripe::field($submission->form())->handle();
+        $payment = $submission->get($field);
+
+        // Refunds made in the control panel already have a date, and Stripe confirms them here too.
+        $submission->set($field, [
+            ...$payment,
+            'status' => PaymentStatus::Refunded->value,
+            'refunded_at' => $payment['refunded_at'] ?? now()->timestamp,
+        ]);
+
+        $submission->saveQuietly();
     }
 
     /**

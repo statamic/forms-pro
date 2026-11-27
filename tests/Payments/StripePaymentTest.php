@@ -322,9 +322,14 @@ class StripePaymentTest extends TestCase
         $this->stripe->paymentIntentSucceeds('pi_fake_1');
 
         $this->webhook('payment_intent.succeeded', $this->stripe->paymentIntents['pi_fake_1']);
+        $this->freezeTime();
+
         $this->webhook('charge.refunded', ['id' => 'ch_1', 'object' => 'charge', 'refunded' => true, 'payment_intent' => 'pi_fake_1']);
 
-        $this->assertEquals('refunded', $form->querySubmissions()->get()->first()->get('payment')['status']);
+        $payment = $form->querySubmissions()->get()->first()->get('payment');
+
+        $this->assertEquals('refunded', $payment['status']);
+        $this->assertEquals(now()->timestamp, $payment['refunded_at']);
     }
 
     #[Test]
@@ -340,6 +345,8 @@ class StripePaymentTest extends TestCase
     #[Test]
     public function it_refunds_a_paid_submission_from_the_control_panel()
     {
+        $this->freezeTime();
+
         $form = $this->createForm();
 
         $this->startPayment();
@@ -357,7 +364,14 @@ class StripePaymentTest extends TestCase
             ->actingAs($this->userWithPermissions(['access cp', 'view contact form submissions', 'delete contact form submissions']))
             ->postJson(cp_route('forms-pro.payments.stripe.refund', ['form' => 'contact', 'submission' => $submission->id()]))
             ->assertOk()
-            ->assertJsonPath('status', 'refunded');
+            ->assertJsonPath('status', 'refunded')
+            ->assertJsonPath('refunded_at', now()->timestamp);
+
+        $this->travel(1)->minute();
+
+        $this->webhook('charge.refunded', ['id' => 'ch_1', 'object' => 'charge', 'refunded' => true, 'payment_intent' => 'pi_fake_1']);
+
+        $this->assertEquals(now()->subMinute()->timestamp, $form->submission($submission->id())->get('payment')['refunded_at']);
 
         $this->assertEquals('pi_fake_1', $this->stripe->requestsTo('post', '/v1/refunds')[0]['params']['payment_intent']);
         $this->assertEquals('refunded', $form->submission($submission->id())->get('payment')['status']);
