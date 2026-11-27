@@ -9,8 +9,8 @@ use Statamic\Exceptions\NotFoundHttpException;
 use Statamic\Facades\Form;
 use Statamic\FormsPro\Payments\Destination;
 use Statamic\FormsPro\Payments\FinalizePaidSubmission;
-use Statamic\FormsPro\Payments\HeldSubmission;
 use Statamic\FormsPro\Payments\PaymentStatus;
+use Statamic\FormsPro\Payments\PendingPayment;
 use Statamic\FormsPro\Payments\Stripe\Stripe;
 use Statamic\Http\Controllers\Controller;
 use Stripe\PaymentIntent;
@@ -33,7 +33,7 @@ class StripePaymentReturnController extends Controller
         if (! $submission = $form->submission($id)) {
             throw_unless($destination = FinalizePaidSubmission::destinationOfDeletedSubmission($id), NotFoundHttpException::class);
 
-            HeldSubmission::forget($form);
+            PendingPayment::forget($form);
 
             return $destination->succeeded();
         }
@@ -41,7 +41,7 @@ class StripePaymentReturnController extends Controller
         $destination = Destination::of($submission);
 
         if (! $submission->isPartial()) {
-            HeldSubmission::forget($form);
+            PendingPayment::forget($form);
 
             return $destination->succeeded($submission);
         }
@@ -58,13 +58,13 @@ class StripePaymentReturnController extends Controller
                 'method' => $paymentIntent->payment_method?->type,
             ]);
 
-            HeldSubmission::forget($form);
+            PendingPayment::forget($form);
 
             return $destination->succeeded($submission);
         }
 
         if ($paymentIntent->status === PaymentIntent::STATUS_PROCESSING) {
-            HeldSubmission::forget($form);
+            PendingPayment::forget($form);
 
             return $destination->processing();
         }

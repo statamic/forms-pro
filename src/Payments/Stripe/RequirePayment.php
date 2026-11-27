@@ -7,14 +7,14 @@ use Illuminate\Validation\ValidationException;
 use Statamic\Contracts\Forms\Submission;
 use Statamic\Events\SubmissionFinalizing;
 use Statamic\FormsPro\Payments\Destination;
-use Statamic\FormsPro\Payments\HeldSubmission;
 use Statamic\FormsPro\Payments\PaymentStatus;
+use Statamic\FormsPro\Payments\PendingPayment;
 use Stripe\Exception\ApiErrorException;
 use Stripe\StripeClient;
 
 use function Statamic\trans as __;
 
-class HoldSubmissionForPayment
+class RequirePayment
 {
     public function __construct(private StripeClient $stripe) {}
 
@@ -67,7 +67,7 @@ class HoldSubmissionForPayment
 
         Destination::record($submission);
 
-        HeldSubmission::remember($submission, $paymentIntent->id, $attempt);
+        PendingPayment::remember($submission, $paymentIntent->id, $attempt);
 
         return redirect(URL::temporarySignedRoute('statamic.forms-pro.payments.stripe.confirm', now()->addHour(), [
             'form' => $submission->form()->handle(),
@@ -77,7 +77,7 @@ class HoldSubmissionForPayment
 
     private function cancelPreviousPayment(Submission $submission): int
     {
-        if (! $previous = HeldSubmission::previous($submission->form())) {
+        if (! $previous = PendingPayment::previous($submission->form())) {
             return 1;
         }
 

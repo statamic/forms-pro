@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\URL;
 use Statamic\Contracts\Forms\Form as FormContract;
 use Statamic\Exceptions\NotFoundHttpException;
 use Statamic\Facades\Form;
-use Statamic\FormsPro\Payments\HeldSubmission;
+use Statamic\FormsPro\Payments\PendingPayment;
 use Statamic\FormsPro\Payments\Stripe\Stripe;
 use Statamic\Http\Controllers\Controller;
 use Stripe\StripeClient;
@@ -22,7 +22,7 @@ class ConfirmStripePaymentController extends Controller
 
         $paymentIntent = $stripe->paymentIntents->retrieve($submission->get($field->handle())['intent']);
 
-        HeldSubmission::resume($submission);
+        PendingPayment::resume($submission);
 
         return [
             'client_secret' => $paymentIntent->client_secret,

@@ -31,7 +31,7 @@ class StripePaymentTest extends TestCase
     }
 
     #[Test]
-    public function it_holds_the_submission_and_starts_a_payment()
+    public function it_requires_payment_before_finalizing()
     {
         Event::fake([SubmissionFinalized::class]);
 

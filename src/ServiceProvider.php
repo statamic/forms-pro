@@ -17,7 +17,7 @@ use Statamic\FormsPro\FormConnectors\Mailcoach\MailcoachClient;
 use Statamic\FormsPro\FormConnectors\Slack\SlackClient;
 use Statamic\FormsPro\FormConnectors\Twilio\TwilioClient;
 use Statamic\FormsPro\Payments\Stripe\EnsureOnePaymentFieldOnLastPage;
-use Statamic\FormsPro\Payments\Stripe\HoldSubmissionForPayment;
+use Statamic\FormsPro\Payments\Stripe\RequirePayment;
 use Statamic\Providers\AddonServiceProvider;
 use Stripe\StripeClient;
 
@@ -35,7 +35,7 @@ class ServiceProvider extends AddonServiceProvider
     ];
 
     protected $listen = [
-        SubmissionFinalizing::class => [HoldSubmissionForPayment::class],
+        SubmissionFinalizing::class => [RequirePayment::class],
         FormSaving::class => [EnsureOnePaymentFieldOnLastPage::class],
     ];
 

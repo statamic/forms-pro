@@ -5,7 +5,7 @@ namespace Statamic\FormsPro\Payments;
 use Statamic\Contracts\Forms\Form;
 use Statamic\Contracts\Forms\Submission;
 
-class HeldSubmission
+class PendingPayment
 {
     public static function remember(Submission $submission, string $payment, int $attempt): void
     {
