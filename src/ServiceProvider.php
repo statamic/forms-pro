@@ -3,6 +3,8 @@
 namespace Statamic\FormsPro;
 
 use Illuminate\Cookie\Middleware\EncryptCookies;
+use Statamic\Events\FormSaving;
+use Statamic\Events\SubmissionFinalizing;
 use Statamic\Facades\Form;
 use Statamic\Fieldtypes\Link;
 use Statamic\FormsPro\AutomagicForms\AutomagicForms;
@@ -14,7 +16,10 @@ use Statamic\FormsPro\FormConnectors\Mailchimp\MailchimpClient;
 use Statamic\FormsPro\FormConnectors\Mailcoach\MailcoachClient;
 use Statamic\FormsPro\FormConnectors\Slack\SlackClient;
 use Statamic\FormsPro\FormConnectors\Twilio\TwilioClient;
+use Statamic\FormsPro\Payments\Stripe\EnsureOnePaymentFieldOnLastPage;
+use Statamic\FormsPro\Payments\Stripe\HoldSubmissionForPayment;
 use Statamic\Providers\AddonServiceProvider;
+use Stripe\StripeClient;
 
 class ServiceProvider extends AddonServiceProvider
 {
@@ -27,6 +32,11 @@ class ServiceProvider extends AddonServiceProvider
         ],
         'publicDirectory' => 'resources/dist',
         'hotFile' => __DIR__.'/../resources/dist/hot',
+    ];
+
+    protected $listen = [
+        SubmissionFinalizing::class => [HoldSubmissionForPayment::class],
+        FormSaving::class => [EnsureOnePaymentFieldOnLastPage::class],
     ];
 
     protected $formJsDrivers = [
@@ -55,6 +65,10 @@ class ServiceProvider extends AddonServiceProvider
         ], 'forms-pro-fields');
 
         $this->bootConnections();
+
+        $this->app->bind(StripeClient::class, fn () => new StripeClient([
+            'api_key' => config('statamic.forms-pro.payments.stripe.secret'),
+        ]));
 
         if (AutomagicForms::enabled()) {
             $this->registerSettingsBlueprint(fn () => Settings::blueprint());

@@ -58,7 +58,11 @@ export default function alpineDriver(data = {}, config = {}) {
             },
 
             async submit(e) {
-                if (this.isFinalPage) return;
+                const form = e.target.closest('form');
+                const payments = window.FormsProPayments;
+                const takesPayment = this.isFinalPage && payments?.isActive(form);
+
+                if (this.isFinalPage && !takesPayment) return;
 
                 e.preventDefault();
 
@@ -66,7 +70,7 @@ export default function alpineDriver(data = {}, config = {}) {
                 this.submitting = true;
 
                 try {
-                    const form = e.target.closest('form');
+                    if (takesPayment) await payments.prepare(form);
 
                     const response = await fetch(form.action, {
                         method: 'POST',
@@ -79,17 +83,24 @@ export default function alpineDriver(data = {}, config = {}) {
 
                     const result = await response.json();
 
-                    if (response.ok) {
+                    if (!response.ok) {
+                        this.errors = result.error ?? {};
+                    } else if (takesPayment) {
+                        if (await payments.complete(form, result)) return;
+
+                        window.location.href = result.redirect || window.location.href;
+                        return;
+                    } else {
                         this.goTo(result.next_page);
                         this.visited.push(result.next_page);
-                    } else {
-                        this.errors = result.error ?? {};
                     }
                 } catch (error) {
-                    console.error('Forms Pro: Failed to submit the page:', error);
-                } finally {
-                    this.submitting = false;
+                    if (!payments?.isPaymentError(error)) {
+                        console.error('Forms Pro: Failed to submit the page:', error);
+                    }
                 }
+
+                this.submitting = false;
             },
         },
     };

@@ -2,7 +2,7 @@
 import { router, Head } from '@statamic/cms/inertia';
 import { PublishContainer, PublishSections, TabProvider, Button } from '@statamic/cms/ui';
 import AutomagicFormLayout from './Layout.vue';
-import { ref, computed, useTemplateRef, nextTick, watch, onMounted, onBeforeUnmount } from 'vue';
+import { ref, computed, useTemplateRef, nextTick, watch, onMounted, onBeforeUnmount, provide } from 'vue';
 import axios from 'axios';
 
 defineOptions({ layout: AutomagicFormLayout });
@@ -30,6 +30,18 @@ const loading = ref<boolean>(false);
 const meta = ref<object>(props.meta);
 const values = ref<object>(props.values);
 const container = useTemplateRef<InstanceType<typeof PublishContainer>>('container');
+
+type Payment = {
+    isActive: boolean;
+    prepare: () => Promise<void>;
+    complete: (redirect: string) => Promise<boolean>;
+};
+
+let payment: Payment | null = null;
+
+provide('formsProPayments', {
+    register: (registration: Payment | null) => (payment = registration),
+});
 
 const isFirstPage = computed<boolean>(() => props.currentPage.id === props.pages[0].id);
 const allPagesHaveCustomLabels = computed<boolean>(() => props.pages.every((page: Page) => page.display));
@@ -84,13 +96,25 @@ const visit = (url: string): void => {
     router.visit(url);
 };
 
-const submit = () => {
+const submit = async () => {
     loading.value = true;
+
+    const takesPayment = payment?.isActive ?? false;
+
+    try {
+        if (takesPayment) await payment.prepare();
+    } catch {
+        loading.value = false;
+        return;
+    }
 
     axios
         .post(props.action, toFormData(values.value))
-        .then((response) => {
+        .then(async (response) => {
             container.value.clearDirtyState();
+
+            if (takesPayment && (await payment.complete(response.data.redirect).catch(() => null)) !== false) return;
+
             nextTick(() => visit(response.data.redirect));
         })
         .catch((error) => {
