@@ -35,7 +35,7 @@ const recipientLabel = (notification: { to?: string }): string => {
             <Description :text="__('forms-pro::messages.twilio_no_senders')" />
         </Alert>
 
-        <Label :text="__('Notifications')" class="mb-2" />
+        <Label :text="__('forms-pro::messages.notifications')" class="mb-2" />
 
         <ConnectionList
             :model-value="modelValue"
@@ -44,16 +44,16 @@ const recipientLabel = (notification: { to?: string }): string => {
             :blueprint
             :meta
             name="twilio-connection"
-            :add-label="__('Add Notification')"
+            :add-label="__('forms-pro::messages.add_notification')"
             :description="__('forms-pro::messages.twilio_instructions')"
-            :delete-heading="__('Delete Twilio Notification')"
+            :delete-heading="__('forms-pro::messages.twilio_delete_notification')"
             :delete-description="__('forms-pro::messages.twilio_delete_confirmation')"
             @update:model-value="$emit('update:modelValue', $event)"
         >
             <template #header="{ item: notification, collapsed }">
                 <Badge size="lg" pill color="white" class="px-3 text-gray-950 gap-1">
                     <Icon name="forms-pro::twilio" class="size-3.5 me-1" />
-                    {{ recipientLabel(notification) ?? __('New Notification') }}
+                    {{ recipientLabel(notification) ?? __('forms-pro::messages.new_notification') }}
                 </Badge>
                 <ConnectionSummary
                     v-show="collapsed"
