@@ -135,7 +135,7 @@ class Kit extends Connector
                                     'handle' => 'first_name_field',
                                     'field' => [
                                         'type' => 'form_fields',
-                                        'display' => __('First Name'),
+                                        'display' => __('forms-pro::messages.kit_first_name_field'),
                                         'instructions' => __('forms-pro::messages.kit_first_name_field_instructions'),
                                         'form' => $this->form()->handle(),
                                         'categories' => ['text', 'contact', 'other'],
@@ -146,7 +146,7 @@ class Kit extends Connector
                                     'handle' => 'tags',
                                     'field' => [
                                         'type' => 'select',
-                                        'display' => __('Tags'),
+                                        'display' => __('forms-pro::messages.kit_tags'),
                                         'instructions' => __('forms-pro::messages.kit_tags_instructions'),
                                         'options' => $tags,
                                         'multiple' => true,
@@ -159,9 +159,9 @@ class Kit extends Connector
                                     'field' => [
                                         'type' => 'grid',
                                         'mode' => 'table',
-                                        'display' => __('Custom Fields'),
+                                        'display' => __('forms-pro::messages.kit_custom_fields'),
                                         'instructions' => __('forms-pro::messages.kit_custom_fields_instructions'),
-                                        'add_row' => __('Add Custom Field'),
+                                        'add_row' => __('forms-pro::messages.kit_add_custom_field'),
                                         'fullscreen' => false,
                                         'reorderable' => false,
                                         'fields' => [
@@ -169,7 +169,7 @@ class Kit extends Connector
                                                 'handle' => 'key',
                                                 'field' => [
                                                     'type' => 'select',
-                                                    'display' => __('Custom Field'),
+                                                    'display' => __('forms-pro::messages.kit_custom_field'),
                                                     'options' => $customFields,
                                                     'searchable' => true,
                                                     'validate' => ['required'],
@@ -180,7 +180,7 @@ class Kit extends Connector
                                                 'handle' => 'value',
                                                 'field' => [
                                                     'type' => 'form_fields',
-                                                    'display' => __('Form Field'),
+                                                    'display' => __('forms-pro::messages.form_field'),
                                                     'form' => $this->form()->handle(),
                                                     'validate' => ['required'],
                                                     'width' => 50,
@@ -193,7 +193,7 @@ class Kit extends Connector
                                     'handle' => 'form',
                                     'field' => [
                                         'type' => 'select',
-                                        'display' => __('Kit Form'),
+                                        'display' => __('forms-pro::messages.kit_form'),
                                         'instructions' => __('forms-pro::messages.kit_form_instructions'),
                                         'options' => $forms,
                                         'clearable' => true,

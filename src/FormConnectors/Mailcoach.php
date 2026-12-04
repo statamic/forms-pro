@@ -127,7 +127,7 @@ class Mailcoach extends Connector
                                     'handle' => 'list',
                                     'field' => [
                                         'type' => 'select',
-                                        'display' => __('Mailcoach List'),
+                                        'display' => __('forms-pro::messages.mailcoach_list'),
                                         'instructions' => __('forms-pro::messages.mailcoach_list_instructions'),
                                         'options' => $lists,
                                         'default' => count($lists) === 1 ? array_key_first($lists) : null,
@@ -150,7 +150,7 @@ class Mailcoach extends Connector
                                     'handle' => 'first_name_field',
                                     'field' => [
                                         'type' => 'form_fields',
-                                        'display' => __('First Name'),
+                                        'display' => __('forms-pro::messages.mailcoach_first_name_field'),
                                         'form' => $this->form()->handle(),
                                         'categories' => ['text', 'contact', 'other'],
                                         'clearable' => true,
@@ -161,7 +161,7 @@ class Mailcoach extends Connector
                                     'handle' => 'last_name_field',
                                     'field' => [
                                         'type' => 'form_fields',
-                                        'display' => __('Last Name'),
+                                        'display' => __('forms-pro::messages.mailcoach_last_name_field'),
                                         'form' => $this->form()->handle(),
                                         'categories' => ['text', 'contact', 'other'],
                                         'clearable' => true,
@@ -172,7 +172,7 @@ class Mailcoach extends Connector
                                     'handle' => 'tags',
                                     'field' => [
                                         'type' => 'taggable',
-                                        'display' => __('Tags'),
+                                        'display' => __('forms-pro::messages.mailcoach_tags'),
                                         'instructions' => __('forms-pro::messages.mailcoach_tags_instructions'),
                                     ],
                                 ],
@@ -181,7 +181,7 @@ class Mailcoach extends Connector
                                     'field' => [
                                         'type' => 'grid',
                                         'mode' => 'table',
-                                        'display' => __('Attributes'),
+                                        'display' => __('forms-pro::messages.mailcoach_attributes'),
                                         'instructions' => __('forms-pro::messages.mailcoach_attributes_instructions'),
                                         'add_row' => __('Add Attribute'),
                                         'fullscreen' => false,
@@ -191,7 +191,7 @@ class Mailcoach extends Connector
                                                 'handle' => 'key',
                                                 'field' => [
                                                     'type' => 'text',
-                                                    'display' => __('Mailcoach Key'),
+                                                    'display' => __('forms-pro::messages.mailcoach_attribute_key'),
                                                     'validate' => ['required'],
                                                     'width' => 50,
                                                 ],
@@ -200,7 +200,7 @@ class Mailcoach extends Connector
                                                 'handle' => 'value',
                                                 'field' => [
                                                     'type' => 'form_fields',
-                                                    'display' => __('Form Field'),
+                                                    'display' => __('forms-pro::messages.form_field'),
                                                     'form' => $this->form()->handle(),
                                                     'validate' => ['required'],
                                                     'width' => 50,
@@ -213,7 +213,7 @@ class Mailcoach extends Connector
                                     'handle' => 'skip_confirmation',
                                     'field' => [
                                         'type' => 'toggle',
-                                        'display' => __('Skip Confirmation Email'),
+                                        'display' => __('forms-pro::messages.mailcoach_skip_confirmation'),
                                         'instructions' => __('forms-pro::messages.mailcoach_skip_confirmation_instructions'),
                                         'default' => false,
                                     ],

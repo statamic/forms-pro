@@ -99,7 +99,7 @@ class Twilio extends Connector
                                     'handle' => 'to',
                                     'field' => [
                                         'type' => 'form_fields',
-                                        'display' => __('Recipient'),
+                                        'display' => __('forms-pro::messages.twilio_to'),
                                         'instructions' => __('forms-pro::messages.twilio_to_instructions'),
                                         'form' => $this->form()->handle(),
                                         'categories' => ['contact', 'text', 'other'],
@@ -113,7 +113,7 @@ class Twilio extends Connector
                                     'handle' => 'country_code',
                                     'field' => [
                                         'type' => 'text',
-                                        'display' => __('Default Country Code'),
+                                        'display' => __('forms-pro::messages.twilio_country_code'),
                                         'instructions' => __('forms-pro::messages.twilio_country_code_instructions'),
                                         'placeholder' => '+44',
                                         'width' => 50,
