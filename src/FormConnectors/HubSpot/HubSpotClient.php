@@ -87,7 +87,7 @@ class HubSpotClient
                 ->reject(fn (array $field): bool => $field['name'] === 'email' || ($field['hidden'] ?? false))
                 ->map(fn (array $field): array => Arr::removeNullValues([
                     'name' => $field['name'],
-                    'label' => $field['label'],
+                    'label' => $field['label'] ?? $field['placeholder'] ?? $field['name'],
                     'object_type_id' => $field['objectTypeId'],
                     'required' => (bool) ($field['required'] ?? false),
                 ]))
