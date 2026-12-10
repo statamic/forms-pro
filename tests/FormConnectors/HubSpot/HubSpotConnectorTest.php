@@ -233,6 +233,29 @@ class HubSpotConnectorTest extends TestCase
     }
 
     #[Test]
+    public function it_falls_back_to_the_placeholder_or_name_when_a_visible_property_has_no_label()
+    {
+        $definition = $this->definition();
+        $definition['fieldGroups'][0]['fields'][] = [
+            'objectTypeId' => '0-1', 'name' => 'phone', 'placeholder' => 'Phone number', 'required' => true, 'hidden' => false,
+        ];
+        $definition['fieldGroups'][0]['fields'][] = [
+            'objectTypeId' => '0-1', 'name' => 'city', 'required' => false, 'hidden' => false,
+        ];
+
+        $this->fakeHttp([
+            'api.hubapi.com/marketing/v3/forms*' => Http::response(['results' => [$definition]]),
+            'api.hubapi.com/communication-preferences/*' => Http::response(['subscriptionDefinitions' => []]),
+        ]);
+
+        $properties = (new HubSpot)->forForm($this->form())->render()->toArray()['props']['hubspotForms'][self::FORM]['properties'];
+        $labels = array_column($properties, 'label', 'name');
+
+        $this->assertSame('Phone number', $labels['phone']);
+        $this->assertSame('city', $labels['city']);
+    }
+
+    #[Test]
     public function it_still_renders_the_forms_when_the_subscription_lookup_fails()
     {
         $this->fakeHttp([
