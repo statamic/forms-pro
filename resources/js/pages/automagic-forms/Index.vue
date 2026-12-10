@@ -99,7 +99,7 @@ const submit = () => {
             }
 
             if (status === 429) {
-                Statamic.$toast.error(__('Too many attempts. Please wait a moment and try again.'));
+                Statamic.$toast.error(__('forms-pro::messages.automagic_form_too_many_attempts'));
                 return;
             }
 

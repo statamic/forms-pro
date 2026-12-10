@@ -35,8 +35,8 @@ watch(hubspotForm, () => save(mapping.value));
     <table v-else class="grid-table">
         <thead>
             <tr>
-                <th scope="col" width="50%" class="text-start">{{ __('HubSpot Field') }}</th>
-                <th scope="col" width="50%" class="text-start">{{ __('Form Field') }}</th>
+                <th scope="col" width="50%" class="text-start">{{ __('forms-pro::messages.hubspot_property') }}</th>
+                <th scope="col" width="50%" class="text-start">{{ __('forms-pro::messages.form_field') }}</th>
             </tr>
         </thead>
 

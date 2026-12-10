@@ -29,7 +29,7 @@ const envVariables = `FORMS_PRO_HUBSPOT_ACCESS_TOKEN=pat-eu1-your-token`;
                         icon="external-link"
                         :href="serviceKeysUrl"
                         target="_blank"
-                        :text="__('Create a Service Key')"
+                        :text="__('forms-pro::messages.hubspot_setup_key_button')"
                     />
                 </div>
             </li>
