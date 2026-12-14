@@ -156,7 +156,7 @@ class Mailchimp extends Connector
                                     'handle' => 'list',
                                     'field' => [
                                         'type' => 'select',
-                                        'display' => __('Audience'),
+                                        'display' => __('forms-pro::messages.mailchimp_list'),
                                         'instructions' => __('forms-pro::messages.mailchimp_list_instructions'),
                                         'options' => $audiences,
                                         'default' => count($audiences) === 1 ? array_key_first($audiences) : null,
@@ -179,7 +179,7 @@ class Mailchimp extends Connector
                                     'handle' => 'first_name_field',
                                     'field' => [
                                         'type' => 'form_fields',
-                                        'display' => __('First Name'),
+                                        'display' => __('forms-pro::messages.mailchimp_first_name_field'),
                                         'form' => $this->form()->handle(),
                                         'categories' => ['text', 'contact', 'other'],
                                         'clearable' => true,
@@ -190,7 +190,7 @@ class Mailchimp extends Connector
                                     'handle' => 'last_name_field',
                                     'field' => [
                                         'type' => 'form_fields',
-                                        'display' => __('Last Name'),
+                                        'display' => __('forms-pro::messages.mailchimp_last_name_field'),
                                         'form' => $this->form()->handle(),
                                         'categories' => ['text', 'contact', 'other'],
                                         'clearable' => true,
@@ -201,7 +201,7 @@ class Mailchimp extends Connector
                                     'handle' => 'tags',
                                     'field' => [
                                         'type' => 'taggable',
-                                        'display' => __('Tags'),
+                                        'display' => __('forms-pro::messages.mailchimp_tags'),
                                         'instructions' => __('forms-pro::messages.mailchimp_tags_instructions'),
                                     ],
                                 ],
@@ -210,9 +210,9 @@ class Mailchimp extends Connector
                                     'field' => [
                                         'type' => 'grid',
                                         'mode' => 'table',
-                                        'display' => __('Merge Fields'),
+                                        'display' => __('forms-pro::messages.mailchimp_merge_fields'),
                                         'instructions' => __('forms-pro::messages.mailchimp_merge_fields_instructions'),
-                                        'add_row' => __('Add Merge Field'),
+                                        'add_row' => __('forms-pro::messages.mailchimp_add_merge_field'),
                                         'fullscreen' => false,
                                         'reorderable' => false,
                                         'fields' => [
@@ -220,7 +220,7 @@ class Mailchimp extends Connector
                                                 'handle' => 'key',
                                                 'field' => [
                                                     'type' => 'mailchimp_merge_field',
-                                                    'display' => __('Merge Field'),
+                                                    'display' => __('forms-pro::messages.mailchimp_merge_field'),
                                                     'url' => cp_route('forms.connect.mailchimp.merge-fields', $this->form()->handle()),
                                                     'validate' => ['required'],
                                                     'width' => 50,
@@ -230,7 +230,7 @@ class Mailchimp extends Connector
                                                 'handle' => 'value',
                                                 'field' => [
                                                     'type' => 'form_fields',
-                                                    'display' => __('Form Field'),
+                                                    'display' => __('forms-pro::messages.form_field'),
                                                     'form' => $this->form()->handle(),
                                                     'validate' => ['required'],
                                                     'width' => 50,
@@ -246,7 +246,7 @@ class Mailchimp extends Connector
                                         'mode' => 'table',
                                         'display' => __('Groups'),
                                         'instructions' => __('forms-pro::messages.mailchimp_groups_instructions'),
-                                        'add_row' => __('Add Group'),
+                                        'add_row' => __('forms-pro::messages.mailchimp_add_group'),
                                         'fullscreen' => false,
                                         'reorderable' => false,
                                         'fields' => [
@@ -264,7 +264,7 @@ class Mailchimp extends Connector
                                                 'handle' => 'field',
                                                 'field' => [
                                                     'type' => 'form_fields',
-                                                    'display' => __('Form Field'),
+                                                    'display' => __('forms-pro::messages.form_field'),
                                                     'form' => $this->form()->handle(),
                                                     'categories' => ['choice', 'other'],
                                                     'validate' => ['required'],
@@ -275,7 +275,7 @@ class Mailchimp extends Connector
                                                 'handle' => 'option',
                                                 'field' => [
                                                     'type' => 'mailchimp_group_option',
-                                                    'display' => __('When'),
+                                                    'display' => __('forms-pro::messages.mailchimp_group_option'),
                                                     'form' => $this->form()->handle(),
                                                     'width' => 33,
                                                 ],
@@ -287,7 +287,7 @@ class Mailchimp extends Connector
                                     'handle' => 'marketing_permissions',
                                     'field' => [
                                         'type' => 'mailchimp_marketing_permissions',
-                                        'display' => __('Marketing Permissions'),
+                                        'display' => __('forms-pro::messages.mailchimp_marketing_permissions'),
                                         'instructions' => __('forms-pro::messages.mailchimp_marketing_permissions_instructions'),
                                         'form' => $this->form()->handle(),
                                         'url' => cp_route('forms.connect.mailchimp.marketing-permissions', $this->form()->handle()),
@@ -297,7 +297,7 @@ class Mailchimp extends Connector
                                     'handle' => 'skip_confirmation',
                                     'field' => [
                                         'type' => 'toggle',
-                                        'display' => __('Skip Confirmation Email'),
+                                        'display' => __('forms-pro::messages.mailchimp_skip_confirmation'),
                                         'instructions' => __('forms-pro::messages.mailchimp_skip_confirmation_instructions'),
                                         'default' => false,
                                     ],

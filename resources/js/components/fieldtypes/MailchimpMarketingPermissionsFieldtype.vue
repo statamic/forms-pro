@@ -96,8 +96,10 @@ watch(list, fetchPermissions, { immediate: true });
     <table v-else-if="state === 'ok'" class="grid-table">
         <thead>
             <tr>
-                <th scope="col" width="50%" class="text-start">{{ __('Permission') }}</th>
-                <th scope="col" width="50%" class="text-start">{{ __('Form Field') }}</th>
+                <th scope="col" width="50%" class="text-start">
+                    {{ __('forms-pro::messages.mailchimp_marketing_permission') }}
+                </th>
+                <th scope="col" width="50%" class="text-start">{{ __('forms-pro::messages.form_field') }}</th>
             </tr>
         </thead>
 

@@ -108,7 +108,7 @@ class Slack extends Connector
                                     'handle' => 'channel',
                                     'field' => [
                                         'type' => 'select',
-                                        'display' => __('Channel'),
+                                        'display' => __('forms-pro::messages.slack_channel'),
                                         'instructions' => __('forms-pro::messages.slack_channel_instructions'),
                                         'options' => collect($channels)->mapWithKeys(fn (array $channel) => [$channel['id'] => '#'.$channel['name']])->all(),
                                         'validate' => ['required'],
@@ -129,7 +129,7 @@ class Slack extends Connector
                                     'handle' => 'link_to_submission',
                                     'field' => [
                                         'type' => 'toggle',
-                                        'display' => __('Link to Submission'),
+                                        'display' => __('forms-pro::messages.slack_link_to_submission'),
                                         'instructions' => __('forms-pro::messages.slack_link_to_submission_instructions'),
                                         'default' => true,
                                         'width' => 50,
@@ -139,7 +139,7 @@ class Slack extends Connector
                                     'handle' => 'include_fields',
                                     'field' => [
                                         'type' => 'toggle',
-                                        'display' => __('Include Submitted Fields'),
+                                        'display' => __('forms-pro::messages.slack_include_fields'),
                                         'instructions' => __('forms-pro::messages.slack_include_fields_instructions'),
                                         'default' => true,
                                         'width' => 50,
@@ -149,7 +149,7 @@ class Slack extends Connector
                                     'handle' => 'fields',
                                     'field' => [
                                         'type' => 'checkboxes',
-                                        'display' => __('Fields to Include'),
+                                        'display' => __('forms-pro::messages.slack_fields'),
                                         'instructions' => __('forms-pro::messages.slack_fields_instructions'),
                                         'options' => $this->form()->formFields()->fields()
                                             ->filter(fn ($field) => $field->fieldtype()->collectsValue())

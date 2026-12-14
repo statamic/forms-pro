@@ -2,6 +2,8 @@
 
 return [
     'address' => [
+        'title' => 'Address',
+        'description' => 'Collects a postal address.',
         'config' => [
             'default_country' => 'Default Country',
         ],

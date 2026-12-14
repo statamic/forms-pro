@@ -37,12 +37,12 @@ const tabName = (sheet: { id: string; tab?: number }): string => props.meta[shee
         </Alert>
 
         <div v-if="serviceAccount" class="mb-6">
-            <Label :text="__('Service Account')" />
-            <Description :text="__('forms-pro::messages.google_sheets_service_account')" class="mt-1" />
+            <Label :text="__('forms-pro::messages.google_sheets_service_account')" />
+            <Description :text="__('forms-pro::messages.google_sheets_service_account_instructions')" class="mt-1" />
             <Input :model-value="serviceAccount" read-only copyable class="mt-2 font-mono text-xs" />
         </div>
 
-        <Label :text="__('Spreadsheets')" class="mb-2" />
+        <Label :text="__('forms-pro::messages.google_sheets_spreadsheets')" class="mb-2" />
 
         <ConnectionList
             :model-value="modelValue"
@@ -51,18 +51,18 @@ const tabName = (sheet: { id: string; tab?: number }): string => props.meta[shee
             :blueprint
             :meta
             name="google-sheets-connection"
-            :add-label="__('Add Spreadsheet')"
+            :add-label="__('forms-pro::messages.google_sheets_add_spreadsheet')"
             :description="__('forms-pro::messages.google_sheets_instructions')"
-            :delete-heading="__('Delete Spreadsheet')"
+            :delete-heading="__('forms-pro::messages.google_sheets_delete_spreadsheet')"
             :delete-description="__('forms-pro::messages.google_sheets_delete_confirmation')"
-            :always-label="__('Always add a row')"
-            :if-label="__('Add a row if...')"
+            :always-label="__('forms-pro::messages.google_sheets_always_add_row')"
+            :if-label="__('forms-pro::messages.google_sheets_add_row_if')"
             @update:model-value="$emit('update:modelValue', $event)"
         >
             <template #header="{ item: sheet, collapsed }">
                 <Badge size="lg" pill color="white" class="px-3 text-gray-950 gap-1">
                     <Icon name="forms-pro::google-sheets" class="size-3.5 me-1" />
-                    {{ tabName(sheet) ?? __('New Spreadsheet') }}
+                    {{ tabName(sheet) ?? __('forms-pro::messages.google_sheets_new_spreadsheet') }}
                 </Badge>
                 <ConnectionSummary v-show="collapsed" :conditions="sheet.conditions" />
             </template>

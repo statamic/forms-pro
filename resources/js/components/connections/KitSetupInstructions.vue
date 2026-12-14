@@ -21,7 +21,7 @@ const envVariables = `FORMS_PRO_KIT_API_KEY=kit_your-key`;
                         icon="external-link"
                         :href="developerSettingsUrl"
                         target="_blank"
-                        :text="__('Add an API Key')"
+                        :text="__('forms-pro::messages.kit_setup_key_button')"
                     />
                 </div>
             </li>

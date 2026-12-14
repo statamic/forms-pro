@@ -42,7 +42,7 @@ const createAppUrl = `https://api.slack.com/apps?new_app=1&manifest_json=${encod
                         icon="external-link"
                         :href="createAppUrl"
                         target="_blank"
-                        :text="__('Create Slack app')"
+                        :text="__('forms-pro::messages.slack_setup_create_app_button')"
                     />
 
                     <details class="group">

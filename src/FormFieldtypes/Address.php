@@ -8,13 +8,18 @@ use Statamic\Support\Arr;
 
 class Address extends FormFieldtype
 {
-    protected static $fieldtype = 'address';
+    protected static $title = 'forms-pro::fieldtypes.address.title';
 
-    protected $description = 'Collects a postal address.';
+    protected static $fieldtype = 'address';
 
     protected $icon = 'location-pin';
 
     protected $categories = ['contact'];
+
+    public function description(): ?string
+    {
+        return __('forms-pro::fieldtypes.address.description');
+    }
 
     protected function configFieldItems(): array
     {
@@ -33,7 +38,7 @@ class Address extends FormFieldtype
     {
         return [
             'config' => [
-                'display' => 'Address',
+                'display' => __('forms-pro::fieldtypes.address.title'),
             ],
             'value' => [
                 'line_1' => '4 Privet Drive',

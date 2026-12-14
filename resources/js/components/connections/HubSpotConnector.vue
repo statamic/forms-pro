@@ -85,16 +85,16 @@ const warnings = (submission: Submission): string[] => {
             :blueprint
             :meta
             name="hubspot-connection"
-            :add-label="__('Add HubSpot Form')"
+            :add-label="__('forms-pro::messages.hubspot_add_form')"
             :description="__('forms-pro::messages.hubspot_instructions')"
-            :delete-heading="__('Delete HubSpot Form')"
+            :delete-heading="__('forms-pro::messages.hubspot_delete_form')"
             :delete-description="__('forms-pro::messages.hubspot_delete_confirmation')"
             @update:model-value="$emit('update:modelValue', $event)"
         >
             <template #header="{ item: submission, collapsed }">
                 <Badge size="lg" pill color="white" class="px-3 text-gray-950 gap-1">
                     <Icon name="forms-pro::hubspot" class="size-3.5 me-1" />
-                    {{ hubspotForm(submission)?.name ?? __('New HubSpot Form') }}
+                    {{ hubspotForm(submission)?.name ?? __('forms-pro::messages.hubspot_new_form') }}
                 </Badge>
                 <ConnectionSummary v-show="collapsed" :conditions="submission.conditions" />
             </template>

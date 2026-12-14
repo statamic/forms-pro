@@ -16,6 +16,8 @@ use Statamic\FormsPro\FormConnectors\Slack\SlackClient;
 use Statamic\FormsPro\FormConnectors\Twilio\TwilioClient;
 use Statamic\Providers\AddonServiceProvider;
 
+use function Statamic\trans_lazy;
+
 class ServiceProvider extends AddonServiceProvider
 {
     protected $config = false;
@@ -103,45 +105,45 @@ class ServiceProvider extends AddonServiceProvider
     {
         Form::appendConfigFields(
             handles: '*',
-            display: 'Automagic Forms',
+            display: trans_lazy('forms-pro::messages.automagic_forms'),
             afterSection: 'name',
             fields: [
                 'automagic_form' => [
                     'type' => 'toggle',
-                    'display' => __('forms-pro::messages.enable_automagic_form'),
-                    'instructions' => __('forms-pro::messages.enable_automagic_form_instructions'),
+                    'display' => trans_lazy('forms-pro::messages.enable_automagic_form'),
+                    'instructions' => trans_lazy('forms-pro::messages.enable_automagic_form_instructions'),
                 ],
                 'automagic_form_url' => [
                     'type' => 'automagic_form_url',
-                    'display' => __('forms-pro::messages.automagic_form_url'),
-                    'instructions' => __('forms-pro::messages.automagic_form_url_instructions'),
+                    'display' => trans_lazy('forms-pro::messages.automagic_form_url'),
+                    'instructions' => trans_lazy('forms-pro::messages.automagic_form_url_instructions'),
                     'if' => ['automagic_form' => true],
                 ],
                 'automagic_form_success_heading' => [
                     'type' => 'text',
-                    'display' => __('forms-pro::messages.automagic_form_success_heading'),
-                    'instructions' => __('forms-pro::messages.automagic_form_success_heading_instructions'),
-                    'placeholder' => __('forms-pro::messages.automagic_form_success_heading_default'),
+                    'display' => trans_lazy('forms-pro::messages.automagic_form_success_heading'),
+                    'instructions' => trans_lazy('forms-pro::messages.automagic_form_success_heading_instructions'),
+                    'placeholder' => trans_lazy('forms-pro::messages.automagic_form_success_heading_default'),
                     'if' => ['automagic_form' => true],
                 ],
                 'automagic_form_success_message' => [
                     'type' => 'textarea',
-                    'display' => __('forms-pro::messages.automagic_form_success_message'),
-                    'instructions' => __('forms-pro::messages.automagic_form_success_message_instructions'),
-                    'placeholder' => __('forms-pro::messages.automagic_form_success_message_default'),
+                    'display' => trans_lazy('forms-pro::messages.automagic_form_success_message'),
+                    'instructions' => trans_lazy('forms-pro::messages.automagic_form_success_message_instructions'),
+                    'placeholder' => trans_lazy('forms-pro::messages.automagic_form_success_message_default'),
                     'if' => ['automagic_form' => true],
                 ],
                 'automagic_form_show_reset' => [
                     'type' => 'toggle',
-                    'display' => __('forms-pro::messages.automagic_form_show_reset'),
-                    'instructions' => __('forms-pro::messages.automagic_form_show_reset_instructions'),
+                    'display' => trans_lazy('forms-pro::messages.automagic_form_show_reset'),
+                    'instructions' => trans_lazy('forms-pro::messages.automagic_form_show_reset_instructions'),
                     'if' => ['automagic_form' => true],
                 ],
                 'automagic_form_reset_label' => [
                     'type' => 'text',
-                    'display' => __('forms-pro::messages.automagic_form_reset_label'),
-                    'instructions' => __('forms-pro::messages.automagic_form_reset_label_instructions'),
-                    'placeholder' => __('forms-pro::messages.automagic_form_reset_label_default'),
+                    'display' => trans_lazy('forms-pro::messages.automagic_form_reset_label'),
+                    'instructions' => trans_lazy('forms-pro::messages.automagic_form_reset_label_instructions'),
+                    'placeholder' => trans_lazy('forms-pro::messages.automagic_form_reset_label_default'),
                     'if' => ['automagic_form_show_reset' => true],
                 ],
             ]

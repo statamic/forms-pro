@@ -28,7 +28,7 @@ const channelName = (notification: { channel?: string }): string => {
             <Description :text="__(apiError)" class="mt-1" />
         </Alert>
 
-        <Label :text="__('Notifications')" class="mb-2" />
+        <Label :text="__('forms-pro::messages.notifications')" class="mb-2" />
 
         <ConnectionList
             :model-value="modelValue"
@@ -37,9 +37,9 @@ const channelName = (notification: { channel?: string }): string => {
             :blueprint
             :meta
             name="slack-connection"
-            :add-label="__('Add Notification')"
+            :add-label="__('forms-pro::messages.add_notification')"
             :description="__('forms-pro::messages.slack_instructions')"
-            :delete-heading="__('Delete Slack Notification')"
+            :delete-heading="__('forms-pro::messages.slack_delete_notification')"
             :delete-description="__('forms-pro::messages.slack_delete_confirmation')"
             :always-label="__('Always send')"
             :if-label="__('Send if...')"
@@ -48,7 +48,7 @@ const channelName = (notification: { channel?: string }): string => {
             <template #header="{ item: notification, collapsed }">
                 <Badge size="lg" pill color="white" class="px-3 text-gray-950 gap-1">
                     <Icon name="forms-pro::slack" class="size-3.5 me-1" />
-                    {{ channelName(notification) ?? __('New Notification') }}
+                    {{ channelName(notification) ?? __('forms-pro::messages.new_notification') }}
                 </Badge>
                 <ConnectionSummary
                     v-show="collapsed"

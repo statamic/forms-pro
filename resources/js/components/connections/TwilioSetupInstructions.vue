@@ -25,7 +25,7 @@ FORMS_PRO_TWILIO_API_SECRET=your-key-secret`;
                         icon="external-link"
                         :href="phoneNumbersUrl"
                         target="_blank"
-                        :text="__('Buy a number')"
+                        :text="__('forms-pro::messages.twilio_setup_number_button')"
                     />
                 </div>
             </li>
@@ -51,7 +51,7 @@ FORMS_PRO_TWILIO_API_SECRET=your-key-secret`;
                         icon="external-link"
                         :href="apiKeysUrl"
                         target="_blank"
-                        :text="__('Create an API key')"
+                        :text="__('forms-pro::messages.twilio_setup_key_button')"
                     />
                 </div>
             </li>

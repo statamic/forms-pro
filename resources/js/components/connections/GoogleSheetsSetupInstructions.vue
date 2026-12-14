@@ -26,7 +26,7 @@ const envVariable = 'FORMS_PRO_GOOGLE_SHEETS_CREDENTIALS=your-encoded-key';
                         icon="external-link"
                         :href="projectUrl"
                         target="_blank"
-                        :text="__('Create a project')"
+                        :text="__('forms-pro::messages.google_sheets_setup_project_button')"
                     />
                 </div>
             </li>
@@ -39,7 +39,7 @@ const envVariable = 'FORMS_PRO_GOOGLE_SHEETS_CREDENTIALS=your-encoded-key';
                         icon="external-link"
                         :href="apiUrl"
                         target="_blank"
-                        :text="__('Enable the Sheets API')"
+                        :text="__('forms-pro::messages.google_sheets_setup_api_button')"
                     />
                 </div>
             </li>
@@ -52,7 +52,7 @@ const envVariable = 'FORMS_PRO_GOOGLE_SHEETS_CREDENTIALS=your-encoded-key';
                         icon="external-link"
                         :href="serviceAccountsUrl"
                         target="_blank"
-                        :text="__('Create a service account')"
+                        :text="__('forms-pro::messages.google_sheets_setup_service_account_button')"
                     />
                 </div>
             </li>

@@ -147,7 +147,7 @@ class HubSpot extends Connector
                                     'handle' => 'form',
                                     'field' => [
                                         'type' => 'select',
-                                        'display' => __('HubSpot Form'),
+                                        'display' => __('forms-pro::messages.hubspot_form'),
                                         'instructions' => __('forms-pro::messages.hubspot_form_instructions'),
                                         'options' => collect($forms)->map(fn (array $hubspotForm): string => $hubspotForm['name'])->all(),
                                         'default' => count($forms) === 1 ? array_key_first($forms) : null,
@@ -180,7 +180,7 @@ class HubSpot extends Connector
                                     'handle' => 'consent_to_process_field',
                                     'field' => [
                                         'type' => 'form_fields',
-                                        'display' => __('Consent to Process Data'),
+                                        'display' => __('forms-pro::messages.hubspot_consent_to_process'),
                                         'instructions' => __('forms-pro::messages.hubspot_consent_to_process_instructions'),
                                         'form' => $this->form()->handle(),
                                         'categories' => ['choice', 'other'],
@@ -192,7 +192,7 @@ class HubSpot extends Connector
                                     'handle' => 'legitimate_interest_subscription',
                                     'field' => [
                                         'type' => 'hubspot_subscription',
-                                        'display' => __('Legitimate Interest Subscription'),
+                                        'display' => __('forms-pro::messages.hubspot_legitimate_interest'),
                                         'instructions' => __('forms-pro::messages.hubspot_legitimate_interest_instructions'),
                                         'forms' => $forms,
                                         'subscriptions' => $subscriptions,
@@ -203,7 +203,7 @@ class HubSpot extends Connector
                                     'handle' => 'communications',
                                     'field' => [
                                         'type' => 'hubspot_communications',
-                                        'display' => __('Marketing Consent'),
+                                        'display' => __('forms-pro::messages.hubspot_communications'),
                                         'instructions' => __('forms-pro::messages.hubspot_communications_instructions'),
                                         'form' => $this->form()->handle(),
                                         'forms' => $forms,

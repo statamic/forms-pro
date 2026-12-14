@@ -28,7 +28,7 @@ const audienceName = (subscription: { list?: string }): string => {
             <Description :text="__(apiError)" class="mt-1" />
         </Alert>
 
-        <Label :text="__('Subscriptions')" class="mb-2" />
+        <Label :text="__('forms-pro::messages.subscriptions')" class="mb-2" />
 
         <ConnectionList
             :model-value="modelValue"
@@ -37,18 +37,18 @@ const audienceName = (subscription: { list?: string }): string => {
             :blueprint
             :meta
             name="mailchimp-connection"
-            :add-label="__('Add Subscription')"
+            :add-label="__('forms-pro::messages.add_subscription')"
             :description="__('forms-pro::messages.mailchimp_instructions')"
-            :delete-heading="__('Delete Mailchimp Subscription')"
+            :delete-heading="__('forms-pro::messages.mailchimp_delete_subscription')"
             :delete-description="__('forms-pro::messages.mailchimp_delete_confirmation')"
-            :always-label="__('Always subscribe')"
-            :if-label="__('Subscribe if...')"
+            :always-label="__('forms-pro::messages.always_subscribe')"
+            :if-label="__('forms-pro::messages.subscribe_if')"
             @update:model-value="$emit('update:modelValue', $event)"
         >
             <template #header="{ item: subscription, collapsed }">
                 <Badge size="lg" pill color="white" class="px-3 text-gray-950 gap-1">
                     <Icon name="forms-pro::mailchimp" class="size-3.5 me-1" />
-                    {{ audienceName(subscription) ?? __('New Subscription') }}
+                    {{ audienceName(subscription) ?? __('forms-pro::messages.new_subscription') }}
                 </Badge>
                 <ConnectionSummary v-show="collapsed" :conditions="subscription.conditions" />
             </template>

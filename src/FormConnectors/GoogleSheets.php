@@ -160,7 +160,7 @@ class GoogleSheets extends Connector
                                     'handle' => 'spreadsheet',
                                     'field' => [
                                         'type' => 'text',
-                                        'display' => __('Spreadsheet'),
+                                        'display' => __('forms-pro::messages.google_sheets_spreadsheet'),
                                         'instructions' => __('forms-pro::messages.google_sheets_spreadsheet_instructions'),
                                         'placeholder' => 'https://docs.google.com/spreadsheets/d/…',
                                         'validate' => ['required'],
@@ -170,7 +170,7 @@ class GoogleSheets extends Connector
                                     'handle' => 'tab',
                                     'field' => [
                                         'type' => 'google_sheets_tabs',
-                                        'display' => __('Tab'),
+                                        'display' => __('forms-pro::messages.google_sheets_tab'),
                                         'instructions' => __('forms-pro::messages.google_sheets_tab_instructions'),
                                         'url' => cp_route('forms.connect.google_sheets.tabs', $this->form()->handle()),
                                         'validate' => ['required'],
@@ -205,8 +205,8 @@ class GoogleSheets extends Connector
     public static function metaColumns(): array
     {
         return [
-            'submitted_at' => __('Submitted At'),
-            'submission_id' => __('Submission ID'),
+            'submitted_at' => __('forms-pro::messages.google_sheets_submitted_at'),
+            'submission_id' => __('forms-pro::messages.google_sheets_submission_id'),
         ];
     }
 
