@@ -12,12 +12,21 @@ export default {
 </script>
 
 <template>
-    <div v-if="value" class="flex items-center gap-2 whitespace-nowrap">
+    <a
+        v-if="value"
+        :href="value.dashboard_url"
+        target="_blank"
+        class="flex items-center gap-2 whitespace-nowrap hover:underline"
+        :title="__('forms-pro::messages.payment_view_in_stripe')"
+    >
         <span
             class="size-2 shrink-0 rounded-full"
             :class="statusDot(value.status)"
             :title="__(`forms-pro::fieldtypes.stripe_payment.statuses.${value.status}`)"
         />
         <span>{{ value.amount }}</span>
-    </div>
+        <span v-if="value.status === 'refunded'" class="text-gray-500 dark:text-gray-400">
+            {{ __('forms-pro::fieldtypes.stripe_payment.statuses.refunded') }}
+        </span>
+    </a>
 </template>
