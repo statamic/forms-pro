@@ -37,10 +37,10 @@ function mount(form, container) {
             return this.amount > 0 && isVisible(container);
         },
 
-        showError(message) {
+        showError(message, { displayed = false } = {}) {
             if (errorEl) {
-                errorEl.textContent = message;
-                errorEl.hidden = !message;
+                errorEl.textContent = displayed ? '' : message;
+                errorEl.hidden = displayed || !message;
             }
 
             if (message) {
@@ -94,7 +94,7 @@ export async function prepare(form) {
 
     const error = await payment.driver.prepare();
 
-    if (error) throw new PaymentError(error);
+    if (error) fail(payment, error);
 }
 
 export async function complete(form, response) {
@@ -104,12 +104,15 @@ export async function complete(form, response) {
 
     const error = await payment.driver.complete(response.payment);
 
-    if (error) {
-        payment.showError(error);
-        throw new PaymentError(error);
-    }
+    if (error) fail(payment, error);
 
     return true;
+}
+
+function fail(payment, { message, displayed }) {
+    payment.showError(message, { displayed });
+
+    throw new PaymentError(message);
 }
 
 export function isPaymentError(error) {

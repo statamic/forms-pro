@@ -52,7 +52,7 @@ export default function stripeDriver(config) {
         async prepare() {
             const { error } = await elements.submit();
 
-            return error?.message ?? null;
+            return error ? { message: error.message, displayed: error.type === 'validation_error' } : null;
         },
 
         async complete(payment) {
@@ -72,7 +72,7 @@ export default function stripeDriver(config) {
                 redirect: 'if_required',
             });
 
-            if (error) return error.message;
+            if (error) return { message: error.message, displayed: error.type === 'card_error' };
 
             window.location.href = returnUrl;
 

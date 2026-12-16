@@ -72,23 +72,26 @@ const paymentField = {
     async prepare() {
         error.value = null;
 
-        const message = await driver.prepare();
+        const failure = await driver.prepare();
 
-        if (message) throw new Error(message);
+        if (failure) fail(failure);
     },
 
     async complete(response) {
         if (!response.payment) return false;
 
-        const message = await driver.complete(response.payment);
+        const failure = await driver.complete(response.payment);
 
-        if (message) {
-            error.value = message;
-            throw new Error(message);
-        }
+        if (failure) fail(failure);
 
         return true;
     },
+};
+
+const fail = ({ message, displayed }) => {
+    if (!displayed) error.value = message;
+
+    throw new Error(message);
 };
 
 const refund = () => {
