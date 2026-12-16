@@ -20,10 +20,7 @@ class RefundStripePaymentController extends CpController
 
         throw_unless(($payment['status'] ?? null) === PaymentStatus::Paid->value, NotFoundHttpException::class);
 
-        Stripe::client()->refunds->create(
-            ['payment_intent' => $payment['intent']],
-            ['idempotency_key' => "forms-pro-refund-{$payment['intent']}"],
-        );
+        Stripe::refund($payment['intent']);
 
         $submission->set($field, $payment = [
             ...$payment,

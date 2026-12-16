@@ -17,6 +17,13 @@ class FinalizePaidSubmission
                 return $submission;
             }
 
+            if (! $this->paidInFull($submission, $field, $payment)) {
+                $submission->set($field, [...$submission->get($field, []), 'status' => PaymentStatus::Failed->value]);
+                $submission->saveQuietly();
+
+                throw new PaymentAmountMismatchException;
+            }
+
             $submission->set($field, [
                 ...$submission->get($field, []),
                 ...$payment,
@@ -31,5 +38,15 @@ class FinalizePaidSubmission
 
             return $submission;
         });
+    }
+
+    private function paidInFull(Submission $submission, string $field, array $payment): bool
+    {
+        $fieldtype = $submission->form()->blueprint()->field($field)->fieldtype();
+
+        $amountOwed = $fieldtype->isVisible($submission) ? $fieldtype->amount($submission) : 0;
+
+        return $payment['amount'] === $amountOwed
+            && $payment['currency'] === $fieldtype->currency();
     }
 }

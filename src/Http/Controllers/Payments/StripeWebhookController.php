@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Statamic\Contracts\Forms\Submission;
 use Statamic\Facades\Form;
 use Statamic\FormsPro\Payments\FinalizePaidSubmission;
+use Statamic\FormsPro\Payments\PaymentAmountMismatchException;
 use Statamic\FormsPro\Payments\PaymentStatus;
 use Statamic\FormsPro\Payments\Stripe\Stripe;
 use Statamic\Http\Controllers\Controller;
@@ -54,9 +55,15 @@ class StripeWebhookController extends Controller
 
         $form = $submission->form();
 
-        $this->finalize->handle($form, $submission->id(), Stripe::field($form)->handle(), [
-            'method' => $paymentIntent->payment_method?->type,
-        ]);
+        try {
+            $this->finalize->handle($form, $submission->id(), Stripe::field($form)->handle(), [
+                'amount' => $paymentIntent->amount,
+                'currency' => $paymentIntent->currency,
+                'method' => $paymentIntent->payment_method?->type,
+            ]);
+        } catch (PaymentAmountMismatchException) {
+            Stripe::refund($paymentIntent->id);
+        }
     }
 
     private function updateStatus(PaymentIntent $paymentIntent, PaymentStatus $status): void

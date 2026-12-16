@@ -188,6 +188,34 @@ class StripePaymentsTest extends TestCase
     }
 
     #[Test]
+    public function it_refunds_instead_of_finalizing_when_the_amount_changed_after_the_payment_started()
+    {
+        Event::fake([SubmissionFinalized::class]);
+
+        $form = $this->createForm();
+
+        $returnUrl = $this->startPayment(['tickets' => 1]);
+
+        $form->querySubmissions()->get()->first()->set('tickets', 500)->saveQuietly();
+
+        $this->stripe->paymentIntentSucceeds('pi_fake_1');
+
+        $this->webhook('payment_intent.succeeded', $this->stripe->paymentIntents['pi_fake_1'])->assertOk();
+
+        $this->get($returnUrl)
+            ->assertRedirect('/contact')
+            ->assertSessionHasErrors(['payment' => __('forms-pro::messages.payment_amount_changed')], errorBag: 'form.contact');
+
+        $submission = $form->querySubmissions()->get()->first();
+
+        $this->assertTrue($submission->isPartial());
+        $this->assertEquals('failed', $submission->get('payment')['status']);
+        $this->assertEquals('pi_fake_1', $this->stripe->requestsTo('post', '/v1/refunds')[0]['params']['payment_intent']);
+
+        Event::assertNotDispatched(SubmissionFinalized::class);
+    }
+
+    #[Test]
     public function the_return_url_must_be_signed()
     {
         $this->createForm();

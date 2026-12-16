@@ -8,6 +8,7 @@ use Statamic\Contracts\Forms\Submission;
 use Statamic\Exceptions\NotFoundHttpException;
 use Statamic\Facades\Form;
 use Statamic\FormsPro\Payments\FinalizePaidSubmission;
+use Statamic\FormsPro\Payments\PaymentAmountMismatchException;
 use Statamic\FormsPro\Payments\PaymentRedirects;
 use Statamic\FormsPro\Payments\PaymentStatus;
 use Statamic\FormsPro\Payments\PendingPayment;
@@ -53,9 +54,17 @@ class StripePaymentReturnController extends Controller
         throw_unless($paymentIntent->metadata['submission_id'] === $submission->id(), NotFoundHttpException::class);
 
         if ($paymentIntent->status === PaymentIntent::STATUS_SUCCEEDED) {
-            $submission = $finalize->handle($form, $submission->id(), $field->handle(), [
-                'method' => $paymentIntent->payment_method?->type,
-            ]);
+            try {
+                $submission = $finalize->handle($form, $submission->id(), $field->handle(), [
+                    'amount' => $paymentIntent->amount,
+                    'currency' => $paymentIntent->currency,
+                    'method' => $paymentIntent->payment_method?->type,
+                ]);
+            } catch (PaymentAmountMismatchException) {
+                Stripe::refund($paymentIntent->id);
+
+                return $redirects->failed($field->handle(), __('forms-pro::messages.payment_amount_changed'));
+            }
 
             PendingPayment::forget($form);
 

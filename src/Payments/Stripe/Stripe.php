@@ -55,6 +55,14 @@ class Stripe
         return new StripeClient(['api_key' => static::secretKey()]);
     }
 
+    public static function refund(string $paymentIntent): void
+    {
+        static::client()->refunds->create(
+            ['payment_intent' => $paymentIntent],
+            ['idempotency_key' => "forms-pro-refund-{$paymentIntent}"],
+        );
+    }
+
     public static function field(Form $form): ?Field
     {
         return $form->blueprint()->fields()->all()
