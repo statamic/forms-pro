@@ -188,6 +188,20 @@ class StripePaymentsTest extends TestCase
     }
 
     #[Test]
+    public function it_shows_a_generic_error_when_a_non_card_payment_failed()
+    {
+        $this->createForm();
+
+        $returnUrl = $this->startPayment();
+
+        $this->stripe->paymentIntentFails('pi_fake_1', 'The PaymentIntent was declined by the provider.', 'bancontact');
+
+        $this->get($returnUrl)
+            ->assertRedirect('/contact')
+            ->assertSessionHasErrors(['payment' => __('forms-pro::messages.payment_not_completed')], errorBag: 'form.contact');
+    }
+
+    #[Test]
     public function it_refunds_instead_of_finalizing_when_the_amount_changed_after_the_payment_started()
     {
         Event::fake([SubmissionFinalized::class]);

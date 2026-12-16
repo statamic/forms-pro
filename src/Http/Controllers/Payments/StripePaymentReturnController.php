@@ -83,7 +83,9 @@ class StripePaymentReturnController extends Controller
 
         return $redirects->failed(
             $field->handle(),
-            $error?->type === 'card_error' ? $error->message : __('forms-pro::messages.payment_not_completed'),
+            $error?->type === 'card_error' && $error->payment_method?->type === 'card'
+                ? $error->message
+                : __('forms-pro::messages.payment_not_completed'),
         );
     }
 

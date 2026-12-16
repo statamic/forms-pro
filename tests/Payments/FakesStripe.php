@@ -98,12 +98,16 @@ class FakeStripeHttpClient implements ClientInterface
         ];
     }
 
-    public function paymentIntentFails(string $id, string $message): void
+    public function paymentIntentFails(string $id, string $message, string $method = 'card'): void
     {
         $this->paymentIntents[$id] = [
             ...$this->paymentIntents[$id],
             'status' => 'requires_payment_method',
-            'last_payment_error' => ['type' => 'card_error', 'message' => $message],
+            'last_payment_error' => [
+                'type' => 'card_error',
+                'message' => $message,
+                'payment_method' => ['id' => 'pm_fake', 'object' => 'payment_method', 'type' => $method],
+            ],
         ];
     }
 
