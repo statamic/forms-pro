@@ -406,6 +406,33 @@ class StripePaymentsTest extends TestCase
         ])->save();
     }
 
+    #[Test]
+    public function a_payment_field_using_an_amount_field_can_be_saved_in_the_form_builder()
+    {
+        $this->createForm();
+
+        $this
+            ->actingAs(tap(Facades\User::make()->email('admin@example.com')->makeSuper())->save())
+            ->patchJson(cp_route('forms.builder.update', 'contact'), [
+                'pages' => [[
+                    '_id' => 'one',
+                    'sections' => [[
+                        'fields' => [
+                            ['_id' => 'a', 'type' => 'inline', 'handle' => 'tickets', 'fieldtype' => 'number', 'config' => ['display' => 'Tickets']],
+                            ['_id' => 'b', 'type' => 'inline', 'handle' => 'payment', 'fieldtype' => 'stripe_payment', 'config' => [
+                                'display' => 'Payment',
+                                'amount_type' => 'field',
+                                'amount' => null,
+                                'amount_field' => 'tickets',
+                                'currency' => 'GBP',
+                            ]],
+                        ],
+                    ]],
+                ]],
+            ])
+            ->assertOk();
+    }
+
     private function createForm(): Form
     {
         return tap(Facades\Form::make('contact')->title('Contact')->formFields([
