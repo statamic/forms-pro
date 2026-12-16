@@ -12,7 +12,7 @@ return [
             'description' => 'Description',
             'description_instructions' => 'Shown on the payment in Stripe and on the receipt.',
             'email_field' => 'Email Field',
-            'email_field_instructions' => 'Stripe sends the receipt to this address.',
+            'email_field_instructions' => 'Stripe will send a receipt to this email address.',
         ],
         'statuses' => [
             'pending' => 'Pending',

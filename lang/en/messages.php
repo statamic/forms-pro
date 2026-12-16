@@ -188,7 +188,7 @@ return [
 
     'payment_could_not_be_started' => 'We couldn\'t start your payment. Please try again.',
     'payment_not_completed' => 'Your payment wasn\'t completed. Please try again.',
-    'payment_processing' => 'Thanks! Your payment is processing. We\'ll confirm your submission once it clears.',
+    'payment_processing' => 'Thanks! Your payment is still being processed. Your submission will be complete once it goes through.',
     'payment_processing_heading' => 'Payment processing',
     'payment_field_only_one' => 'A form can only have one payment field.',
     'payment_field_last_page' => 'The payment field must be on the last page of the form.',

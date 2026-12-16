@@ -105,7 +105,7 @@ return [
         | Stripe
         |----------------------------------------------------------------------
         |
-        | The Stripe Payment fieldtype takes payments on the last page of a form.
+        | The Stripe Payment fieldtype lets you take payments in your forms.
         | It's available in the form builder once the publishable and secret
         | keys are set. The webhook secret verifies Stripe's webhook events.
         |
