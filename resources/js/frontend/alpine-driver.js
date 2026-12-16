@@ -1,3 +1,5 @@
+import * as payments from './payments';
+
 export default function alpineDriver(data = {}, config = {}) {
     const { pages, initialPage } = config;
 
@@ -59,8 +61,7 @@ export default function alpineDriver(data = {}, config = {}) {
 
             async submit(e) {
                 const form = e.target.closest('form');
-                const payments = window.FormsProPayments;
-                const takesPayment = this.isFinalPage && payments?.isActive(form);
+                const takesPayment = this.isFinalPage && payments.isActive(form);
 
                 if (this.isFinalPage && !takesPayment) return;
 
@@ -95,7 +96,7 @@ export default function alpineDriver(data = {}, config = {}) {
                         this.visited.push(result.next_page);
                     }
                 } catch (error) {
-                    if (!payments?.isPaymentError(error)) {
+                    if (!payments.isPaymentError(error)) {
                         console.error('Forms Pro: Failed to submit the page:', error);
                     }
                 }

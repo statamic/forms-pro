@@ -12,7 +12,8 @@ import {
 } from '@statamic/cms/ui';
 import axios from 'axios';
 import { computed, inject, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
-import { confirm, elementsOptions, isConfirmUrl, loadStripe, toMinorUnits } from '../../frontend/payments/stripe';
+import { amountFor } from '../../frontend/payments/amount';
+import { driverFor } from '../../frontend/payments/drivers';
 import { statusDot } from './stripePaymentStatus';
 
 const emit = defineEmits(Fieldtype.emits);
@@ -21,7 +22,7 @@ const { expose } = Fieldtype.use(emit, props);
 defineExpose(expose);
 
 const { values } = injectPublishContext();
-const payments = inject('formsProPayments', null);
+const setPaymentField = inject('formsProSetPaymentField', null);
 
 const target = useTemplateRef('target');
 const error = ref(null);
@@ -30,8 +31,8 @@ const refunding = ref(false);
 const confirmingRefund = ref(false);
 
 const config = computed(() => props.meta.stripe);
-const collecting = computed(() => payments !== null && !payment.value?.intent);
-const canRefund = computed(() => props.meta.refund_url && payment.value?.status === 'paid');
+const collecting = computed(() => setPaymentField !== null && !payment.value?.intent);
+const canRefund = computed(() => props.meta.can_refund && props.meta.refund_url && payment.value?.status === 'paid');
 
 const hint = computed(() => {
     if (payment.value.status === 'refunded' && payment.value.refunded_at) {
@@ -43,26 +44,14 @@ const hint = computed(() => {
     return __(`forms-pro::fieldtypes.stripe_payment.statuses.${payment.value.status}`);
 });
 
-const amount = computed(() => {
-    if (!config.value.amount_field) return config.value.amount;
+const amount = computed(() => amountFor(config.value, values.value?.[config.value.amount_field]));
 
-    return toMinorUnits(values.value?.[config.value.amount_field], config.value.decimals);
-});
-
-let stripe = null;
-let elements = null;
+const driver = driverFor(config.value);
 
 const mount = async () => {
     if (amount.value <= 0) return;
 
-    if (elements) {
-        elements.update({ amount: amount.value });
-        return;
-    }
-
-    stripe ??= await loadStripe(config.value.key);
-    elements = stripe.elements(elementsOptions(config.value, amount.value, appearance()));
-    elements.create('payment', { layout: 'tabs' }).mount(target.value);
+    await driver.mount(target.value, amount.value, { appearance: appearance() });
 };
 
 const appearance = () => {
@@ -75,27 +64,27 @@ const appearance = () => {
     };
 };
 
-const registration = {
+const paymentField = {
     get isActive() {
-        return amount.value > 0 && elements !== null;
+        return amount.value > 0 && driver.isMounted;
     },
 
     async prepare() {
         error.value = null;
 
-        const { error: submitError } = await elements.submit();
+        const message = await driver.prepare();
 
-        if (submitError) throw new Error(submitError.message);
+        if (message) throw new Error(message);
     },
 
-    async complete(redirect) {
-        if (!isConfirmUrl(config.value, redirect)) return false;
+    async complete(response) {
+        if (!response.payment) return false;
 
-        const { error: confirmError } = await confirm(stripe, elements, redirect);
+        const message = await driver.complete(response.payment);
 
-        if (confirmError) {
-            error.value = confirmError.message;
-            throw new Error(confirmError.message);
+        if (message) {
+            error.value = message;
+            throw new Error(message);
         }
 
         return true;
@@ -123,12 +112,12 @@ watch(amount, () => collecting.value && mount());
 onMounted(() => {
     if (!collecting.value) return;
 
-    payments.register(registration);
+    setPaymentField(paymentField);
     mount().catch((e) => (error.value = e.message));
 });
 
 onBeforeUnmount(() => {
-    if (collecting.value) payments.register(null);
+    if (collecting.value) setPaymentField(null);
 });
 </script>
 

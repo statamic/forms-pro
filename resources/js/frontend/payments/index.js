@@ -1,6 +1,9 @@
-import { confirm, elementsOptions, isConfirmUrl, loadStripe, toMinorUnits } from './stripe';
+import { amountFor } from './amount';
+import { driverFor } from './drivers';
 
 const payments = new WeakMap();
+
+let listening = false;
 
 class PaymentError extends Error {}
 
@@ -12,6 +15,11 @@ export function init(root = document) {
             payments.set(form, mount(form, container));
         }
     });
+
+    if (!listening) {
+        document.addEventListener('submit', handleSubmit);
+        listening = true;
+    }
 }
 
 function mount(form, container) {
@@ -22,11 +30,7 @@ function mount(form, container) {
     const errorEl = container.querySelector('[data-payment-error]');
 
     const payment = {
-        form,
-        container,
-        config,
-        stripe: null,
-        elements: null,
+        driver: driverFor(config),
         amount: 0,
 
         get isActive() {
@@ -45,23 +49,16 @@ function mount(form, container) {
         },
     };
 
-    const update = async () => {
-        payment.amount = config.amount_field
-            ? toMinorUnits(fieldValue(form, config.amount_field), config.decimals)
-            : config.amount;
+    const update = () => {
+        payment.amount = amountFor(config, config.amount_field ? fieldValue(form, config.amount_field) : null);
 
         container.toggleAttribute('data-payment-inactive', payment.amount <= 0);
 
-        if (payment.amount <= 0) return;
-
-        if (payment.elements) {
-            payment.elements.update({ amount: payment.amount });
-            return;
+        if (payment.amount > 0) {
+            payment.driver
+                .mount(target, payment.amount, { appearance, layout })
+                .catch((error) => payment.showError(error.message));
         }
-
-        payment.stripe ??= await loadStripe(config.key);
-        payment.elements = payment.stripe.elements(elementsOptions(config, payment.amount, appearance));
-        payment.elements.create('payment', { layout }).mount(target);
     };
 
     if (config.amount_field) {
@@ -95,21 +92,21 @@ export async function prepare(form) {
 
     payment.showError(null);
 
-    const { error } = await payment.elements.submit();
+    const error = await payment.driver.prepare();
 
-    if (error) throw new PaymentError(error.message);
+    if (error) throw new PaymentError(error);
 }
 
 export async function complete(form, response) {
     const payment = payments.get(form);
 
-    if (!payment || !isConfirmUrl(payment.config, response?.redirect)) return false;
+    if (!payment || !response?.payment) return false;
 
-    const { error } = await confirm(payment.stripe, payment.elements, response.redirect);
+    const error = await payment.driver.complete(response.payment);
 
     if (error) {
-        payment.showError(error.message);
-        throw new PaymentError(error.message);
+        payment.showError(error);
+        throw new PaymentError(error);
     }
 
     return true;
@@ -126,7 +123,8 @@ async function handleSubmit(e) {
 
     e.preventDefault();
 
-    const submitters = form.querySelectorAll('[type="submit"]');
+    const submitters = [...form.elements].filter((element) => element.type === 'submit');
+
     const busy = (value) => {
         form.toggleAttribute('aria-busy', value);
         submitters.forEach((button) => (button.disabled = value));
@@ -162,10 +160,4 @@ async function handleSubmit(e) {
 
         busy(false);
     }
-}
-
-export function install() {
-    document.addEventListener('submit', handleSubmit);
-
-    document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', () => init()) : init();
 }

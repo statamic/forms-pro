@@ -31,17 +31,15 @@ const meta = ref<object>(props.meta);
 const values = ref<object>(props.values);
 const container = useTemplateRef<InstanceType<typeof PublishContainer>>('container');
 
-type Payment = {
+type PaymentField = {
     isActive: boolean;
     prepare: () => Promise<void>;
-    complete: (redirect: string) => Promise<boolean>;
+    complete: (response: object) => Promise<boolean>;
 };
 
-let payment: Payment | null = null;
+let paymentField: PaymentField | null = null;
 
-provide('formsProPayments', {
-    register: (registration: Payment | null) => (payment = registration),
-});
+provide('formsProSetPaymentField', (field: PaymentField | null) => (paymentField = field));
 
 const isFirstPage = computed<boolean>(() => props.currentPage.id === props.pages[0].id);
 const allPagesHaveCustomLabels = computed<boolean>(() => props.pages.every((page: Page) => page.display));
@@ -99,10 +97,10 @@ const visit = (url: string): void => {
 const submit = async () => {
     loading.value = true;
 
-    const takesPayment = payment?.isActive ?? false;
+    const takesPayment = paymentField?.isActive ?? false;
 
     try {
-        if (takesPayment) await payment.prepare();
+        if (takesPayment) await paymentField.prepare();
     } catch {
         loading.value = false;
         return;
@@ -113,9 +111,19 @@ const submit = async () => {
         .then(async (response) => {
             container.value.clearDirtyState();
 
-            if (takesPayment && (await payment.complete(response.data.redirect).catch(() => null)) !== false) return;
+            const redirect = response.data.redirect;
 
-            nextTick(() => visit(response.data.redirect));
+            if (takesPayment) {
+                try {
+                    const redirectingToPayment = await paymentField.complete(response.data);
+
+                    if (redirectingToPayment) return;
+                } catch {
+                    return;
+                }
+            }
+
+            nextTick(() => visit(redirect));
         })
         .catch((error) => {
             const status = error.response?.status;
