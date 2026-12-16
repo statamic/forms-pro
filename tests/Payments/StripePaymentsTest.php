@@ -377,6 +377,18 @@ class StripePaymentsTest extends TestCase
     }
 
     #[Test]
+    public function the_webhook_only_finalizes_payments_stripe_says_have_succeeded()
+    {
+        $form = $this->createForm();
+
+        $this->startPayment();
+
+        $this->webhook('payment_intent.succeeded', $this->stripe->paymentIntents['pi_fake_1'])->assertOk();
+
+        $this->assertTrue($form->querySubmissions()->get()->first()->isPartial());
+    }
+
+    #[Test]
     public function the_webhook_ignores_payments_it_did_not_start()
     {
         $this->createForm();

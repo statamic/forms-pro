@@ -49,6 +49,10 @@ class StripeWebhookController extends Controller
     {
         $paymentIntent = Stripe::client()->paymentIntents->retrieve($id, ['expand' => ['payment_method']]);
 
+        if ($paymentIntent->status !== PaymentIntent::STATUS_SUCCEEDED) {
+            return;
+        }
+
         if (! $submission = $this->findSubmissionFromPaymentIntent($paymentIntent)) {
             return;
         }
