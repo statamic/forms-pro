@@ -6,18 +6,15 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\ValidationException;
 use Statamic\Contracts\Forms\Submission;
 use Statamic\Events\SubmissionFinalizing;
-use Statamic\FormsPro\Payments\Destination;
+use Statamic\FormsPro\Payments\PaymentRedirects;
 use Statamic\FormsPro\Payments\PaymentStatus;
 use Statamic\FormsPro\Payments\PendingPayment;
 use Stripe\Exception\ApiErrorException;
-use Stripe\StripeClient;
 
 use function Statamic\trans as __;
 
 class RequirePayment
 {
-    public function __construct(private StripeClient $stripe) {}
-
     public function handle(SubmissionFinalizing $event)
     {
         $submission = $event->submission;
@@ -35,7 +32,7 @@ class RequirePayment
         $attempt = $this->cancelPreviousPayment($submission);
 
         try {
-            $paymentIntent = $this->stripe->paymentIntents->create(array_filter([
+            $paymentIntent = Stripe::client()->paymentIntents->create(array_filter([
                 'amount' => $amount,
                 'currency' => $fieldtype->currency(),
                 'automatic_payment_methods' => ['enabled' => true],
@@ -65,23 +62,27 @@ class RequirePayment
             'method' => null,
         ]);
 
-        Destination::record($submission);
+        PaymentRedirects::record($submission);
 
-        PendingPayment::remember($submission, $paymentIntent->id, $attempt);
+        PendingPayment::put($submission, $paymentIntent->id, $attempt);
 
-        return redirect(URL::temporarySignedRoute('statamic.forms-pro.payments.stripe.confirm', now()->addHour(), [
+        $confirmUrl = URL::temporarySignedRoute('statamic.forms-pro.payments.stripe.confirm', now()->addHour(), [
             'form' => $submission->form()->handle(),
             'submission' => $submission->id(),
-        ]));
+        ]);
+
+        $event->with('payment', ['provider' => 'stripe', 'confirm_url' => $confirmUrl]);
+
+        return redirect($confirmUrl);
     }
 
     private function cancelPreviousPayment(Submission $submission): int
     {
-        if (! $previous = PendingPayment::previous($submission->form())) {
+        if (! $previous = PendingPayment::get($submission->form())) {
             return 1;
         }
 
-        rescue(fn () => $this->stripe->paymentIntents->cancel($previous['payment']), report: false);
+        rescue(fn () => Stripe::client()->paymentIntents->cancel($previous['payment']), report: false);
 
         if ($previous['submission'] === $submission->id()) {
             return $previous['attempt'] + 1;

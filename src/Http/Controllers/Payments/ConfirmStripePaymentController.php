@@ -9,20 +9,19 @@ use Statamic\Facades\Form;
 use Statamic\FormsPro\Payments\PendingPayment;
 use Statamic\FormsPro\Payments\Stripe\Stripe;
 use Statamic\Http\Controllers\Controller;
-use Stripe\StripeClient;
 
 class ConfirmStripePaymentController extends Controller
 {
-    public function __invoke($form, string $submission, StripeClient $stripe)
+    public function __invoke($form, string $submission)
     {
         throw_unless($form = $form instanceof FormContract ? $form : Form::find($form), NotFoundHttpException::class);
         throw_unless($submission = $form->submission($submission), NotFoundHttpException::class);
         throw_unless($submission->isPartial(), NotFoundHttpException::class);
         throw_unless($field = Stripe::field($form), NotFoundHttpException::class);
 
-        $paymentIntent = $stripe->paymentIntents->retrieve($submission->get($field->handle())['intent']);
+        $paymentIntent = Stripe::client()->paymentIntents->retrieve($submission->get($field->handle())['intent']);
 
-        PendingPayment::resume($submission);
+        PendingPayment::setPartialSubmission($submission);
 
         return [
             'client_secret' => $paymentIntent->client_secret,

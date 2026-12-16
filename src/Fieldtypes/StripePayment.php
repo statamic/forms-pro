@@ -42,6 +42,7 @@ class StripePayment extends Fieldtype
         return [
             'amount' => $this->formatAmount($data['amount'], $data['currency']),
             'status' => $data['status'],
+            'dashboard_url' => Stripe::dashboardUrl($data['intent']),
         ];
     }
 
@@ -67,9 +68,10 @@ class StripePayment extends Fieldtype
             'stripe' => $this->frontEndConfig(),
             'formatted_amount' => $value ? $this->formatAmount($value['amount'], $value['currency']) : null,
             'dashboard_url' => isset($value['intent']) ? Stripe::dashboardUrl($value['intent']) : null,
-            'refund_url' => $form && is_string($submission) && User::current()?->can('deleteSubmissions', $form)
+            'refund_url' => $form && $submission
                 ? cp_route('forms-pro.payments.stripe.refund', ['form' => $form->handle(), 'submission' => $submission])
                 : null,
+            'can_refund' => $form && User::current()?->can('deleteSubmissions', $form),
         ];
     }
 
@@ -77,7 +79,6 @@ class StripePayment extends Fieldtype
     {
         return [
             'stripe' => json_encode($this->frontEndConfig()),
-            'payments_js_url' => route('statamic.forms-pro.payments.script', ['v' => static::scriptVersion()]),
         ];
     }
 
@@ -89,21 +90,14 @@ class StripePayment extends Fieldtype
     private function frontEndConfig(): array
     {
         return [
+            'provider' => 'stripe',
             'key' => Stripe::publishableKey(),
             'currency' => $this->currency(),
             'decimals' => $this->decimals(),
             'amount' => $this->config('amount_type') === 'field' ? null : $this->toMinorUnits($this->config('amount')),
             'amount_field' => $this->config('amount_type') === 'field' ? $this->config('amount_field') : null,
             'excluded_payment_method_types' => Stripe::EXCLUDED_PAYMENT_METHOD_TYPES,
-            'confirm_path' => parse_url(route('statamic.forms-pro.payments.stripe.confirm', ['form' => '-', 'submission' => '-']), PHP_URL_PATH),
         ];
-    }
-
-    private static function scriptVersion(): ?string
-    {
-        $path = __DIR__.'/../../resources/dist/frontend/forms-pro-payments.js';
-
-        return file_exists($path) ? substr(md5_file($path), 0, 8) : null;
     }
 
     public function amount(Submission $submission): int

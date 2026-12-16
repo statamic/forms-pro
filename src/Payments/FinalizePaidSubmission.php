@@ -24,24 +24,12 @@ class FinalizePaidSubmission
             ]);
 
             if (! $form->store()) {
-                Cache::put(static::destinationKey($id), Destination::of($submission)->toArray(), now()->addDay());
+                PaymentRedirects::of($submission)->cache($id);
             }
 
             $submission->finalize();
 
             return $submission;
         });
-    }
-
-    public static function destinationOfDeletedSubmission(string $id): ?Destination
-    {
-        $destination = Cache::get(static::destinationKey($id));
-
-        return $destination ? Destination::fromArray($destination) : null;
-    }
-
-    private static function destinationKey(string $id): string
-    {
-        return "forms-pro.payments.{$id}.destination";
     }
 }

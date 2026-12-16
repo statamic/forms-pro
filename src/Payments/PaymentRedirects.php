@@ -3,6 +3,7 @@
 namespace Statamic\FormsPro\Payments;
 
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Illuminate\Support\Uri;
 use Statamic\Contracts\Forms\Submission;
@@ -12,7 +13,7 @@ use Statamic\FormsPro\AutomagicForms\AutomagicForms;
 
 use function Statamic\trans as __;
 
-class Destination
+class PaymentRedirects
 {
     public function __construct(
         public readonly string $form,
@@ -23,13 +24,13 @@ class Destination
 
     public static function record(Submission $submission): void
     {
-        $destination = static::isAutomagicRequest()
+        $redirects = static::isAutomagicRequest()
             ? static::forAutomagicForm($submission)
             : static::forFormTag($submission);
 
-        $submission->set('_payment_redirect', $destination->redirect);
-        $submission->set('_payment_return_to', $destination->returnTo);
-        $submission->set('_payment_context', $destination->context);
+        $submission->set('_payment_redirect', $redirects->redirect);
+        $submission->set('_payment_return_to', $redirects->returnTo);
+        $submission->set('_payment_context', $redirects->context);
     }
 
     public static function of(Submission $submission): self
@@ -85,24 +86,33 @@ class Destination
         return URL::isExternalToApplication($previous) ? url('/') : $previous;
     }
 
-    public function toArray(): array
+    public function cache(string $submissionId): void
     {
-        return [
+        Cache::put(static::cacheKey($submissionId), [
             'form' => $this->form,
             'redirect' => $this->redirect,
             'return_to' => $this->returnTo,
             'context' => $this->context,
-        ];
+        ], now()->addDay());
     }
 
-    public static function fromArray(array $data): self
+    public static function cached(string $submissionId): ?self
     {
+        if (! $data = Cache::get(static::cacheKey($submissionId))) {
+            return null;
+        }
+
         return new self(
             form: $data['form'],
             redirect: $data['redirect'],
             returnTo: $data['return_to'],
             context: $data['context'],
         );
+    }
+
+    private static function cacheKey(string $submissionId): string
+    {
+        return "forms-pro.payments.{$submissionId}.redirects";
     }
 
     public function succeeded(?Submission $submission = null): RedirectResponse

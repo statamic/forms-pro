@@ -7,7 +7,7 @@ use Statamic\Contracts\Forms\Submission;
 
 class PendingPayment
 {
-    public static function remember(Submission $submission, string $payment, int $attempt): void
+    public static function put(Submission $submission, string $payment, int $attempt): void
     {
         session()->put(static::key($submission->form()), [
             'submission' => $submission->id(),
@@ -16,12 +16,12 @@ class PendingPayment
         ]);
     }
 
-    public static function previous(Form $form): ?array
+    public static function get(Form $form): ?array
     {
         return session()->get(static::key($form));
     }
 
-    public static function resume(Submission $submission): void
+    public static function setPartialSubmission(Submission $submission): void
     {
         session()->put("form.{$submission->form()->handle()}.partial_submission", $submission->id());
     }

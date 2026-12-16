@@ -10,7 +10,7 @@ use Statamic\Facades;
 use Statamic\Testing\Concerns\PreventsSavingStacheItemsToDisk;
 use Tests\TestCase;
 
-class StripePaymentTest extends TestCase
+class StripePaymentsTest extends TestCase
 {
     use FakesStripe, PreventsSavingStacheItemsToDisk;
 
@@ -62,7 +62,8 @@ class StripePaymentTest extends TestCase
             'method' => null,
         ], $submission->get('payment'));
 
-        $this->assertStringContainsString('/!/forms-pro/payments/stripe/contact/'.$submission->id().'/confirm', $response->json('redirect'));
+        $this->assertEquals('stripe', $response->json('payment.provider'));
+        $this->assertStringContainsString('/!/forms-pro/payments/stripe/contact/'.$submission->id().'/confirm', $response->json('payment.confirm_url'));
 
         Event::assertNotDispatched(SubmissionFinalized::class);
     }
@@ -313,6 +314,21 @@ class StripePaymentTest extends TestCase
     }
 
     #[Test]
+    public function the_webhook_is_disabled_without_a_webhook_secret()
+    {
+        config()->set('statamic.forms-pro.payments.stripe.webhook_secret', null);
+
+        $payload = json_encode(['id' => 'evt_1', 'object' => 'event', 'type' => 'charge.refunded', 'data' => ['object' => ['object' => 'charge']]]);
+        $timestamp = time();
+        $signature = hash_hmac('sha256', "{$timestamp}.{$payload}", '');
+
+        $this->call('POST', route('statamic.forms-pro.payments.stripe.webhook'), [], [], [], [
+            'HTTP_STRIPE_SIGNATURE' => "t={$timestamp},v1={$signature}",
+            'CONTENT_TYPE' => 'application/json',
+        ], $payload)->assertNotFound();
+    }
+
+    #[Test]
     public function the_webhook_marks_refunds_made_in_stripe()
     {
         $form = $this->createForm();
@@ -418,9 +434,9 @@ class StripePaymentTest extends TestCase
 
     private function startPayment(array $data = []): string
     {
-        $redirect = $this->submit(['name' => 'Han Solo', 'email' => 'han@example.com', 'tickets' => 1, ...$data])->json('redirect');
+        $confirmUrl = $this->submit(['name' => 'Han Solo', 'email' => 'han@example.com', 'tickets' => 1, ...$data])->json('payment.confirm_url');
 
-        return $this->getJson($redirect)->json('return_url');
+        return $this->getJson($confirmUrl)->json('return_url');
     }
 
     private function webhook(string $type, array $object)

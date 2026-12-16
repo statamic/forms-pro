@@ -119,6 +119,7 @@ class AutomagicFormController extends Controller
 
         if ($result->redirect) {
             return [
+                ...$result->data,
                 'redirect' => $result->redirect->getTargetUrl(),
             ];
         }

@@ -19,7 +19,6 @@ use Statamic\FormsPro\FormConnectors\Twilio\TwilioClient;
 use Statamic\FormsPro\Payments\Stripe\EnsureOnePaymentFieldOnLastPage;
 use Statamic\FormsPro\Payments\Stripe\RequirePayment;
 use Statamic\Providers\AddonServiceProvider;
-use Stripe\StripeClient;
 
 class ServiceProvider extends AddonServiceProvider
 {
@@ -65,10 +64,6 @@ class ServiceProvider extends AddonServiceProvider
         ], 'forms-pro-fields');
 
         $this->bootConnections();
-
-        $this->app->bind(StripeClient::class, fn () => new StripeClient([
-            'api_key' => config('statamic.forms-pro.payments.stripe.secret'),
-        ]));
 
         if (AutomagicForms::enabled()) {
             $this->registerSettingsBlueprint(fn () => Settings::blueprint());

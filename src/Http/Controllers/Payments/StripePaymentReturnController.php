@@ -7,14 +7,13 @@ use Statamic\Contracts\Forms\Form as FormContract;
 use Statamic\Contracts\Forms\Submission;
 use Statamic\Exceptions\NotFoundHttpException;
 use Statamic\Facades\Form;
-use Statamic\FormsPro\Payments\Destination;
 use Statamic\FormsPro\Payments\FinalizePaidSubmission;
+use Statamic\FormsPro\Payments\PaymentRedirects;
 use Statamic\FormsPro\Payments\PaymentStatus;
 use Statamic\FormsPro\Payments\PendingPayment;
 use Statamic\FormsPro\Payments\Stripe\Stripe;
 use Statamic\Http\Controllers\Controller;
 use Stripe\PaymentIntent;
-use Stripe\StripeClient;
 
 use function Statamic\trans as __;
 
@@ -22,7 +21,7 @@ class StripePaymentReturnController extends Controller
 {
     private const array STRIPE_QUERY = ['payment_intent', 'payment_intent_client_secret', 'redirect_status'];
 
-    public function __invoke(Request $request, $form, string $submission, StripeClient $stripe, FinalizePaidSubmission $finalize)
+    public function __invoke(Request $request, $form, string $submission, FinalizePaidSubmission $finalize)
     {
         abort_unless($request->hasValidSignatureWhileIgnoring(self::STRIPE_QUERY), 403);
 
@@ -31,25 +30,25 @@ class StripePaymentReturnController extends Controller
         $id = $submission;
 
         if (! $submission = $form->submission($id)) {
-            throw_unless($destination = FinalizePaidSubmission::destinationOfDeletedSubmission($id), NotFoundHttpException::class);
+            throw_unless($redirects = PaymentRedirects::cached($id), NotFoundHttpException::class);
 
             PendingPayment::forget($form);
 
-            return $destination->succeeded();
+            return $redirects->succeeded();
         }
 
-        $destination = Destination::of($submission);
+        $redirects = PaymentRedirects::of($submission);
 
         if (! $submission->isPartial()) {
             PendingPayment::forget($form);
 
-            return $destination->succeeded($submission);
+            return $redirects->succeeded($submission);
         }
 
         $field = Stripe::field($form);
         $payment = $submission->get($field->handle());
 
-        $paymentIntent = $stripe->paymentIntents->retrieve($payment['intent'], ['expand' => ['payment_method']]);
+        $paymentIntent = Stripe::client()->paymentIntents->retrieve($payment['intent'], ['expand' => ['payment_method']]);
 
         throw_unless($paymentIntent->metadata['submission_id'] === $submission->id(), NotFoundHttpException::class);
 
@@ -60,20 +59,20 @@ class StripePaymentReturnController extends Controller
 
             PendingPayment::forget($form);
 
-            return $destination->succeeded($submission);
+            return $redirects->succeeded($submission);
         }
 
         if ($paymentIntent->status === PaymentIntent::STATUS_PROCESSING) {
             PendingPayment::forget($form);
 
-            return $destination->processing();
+            return $redirects->processing();
         }
 
         $this->markAsFailed($submission, $field->handle());
 
         $error = $paymentIntent->last_payment_error;
 
-        return $destination->failed(
+        return $redirects->failed(
             $field->handle(),
             $error?->type === 'card_error' ? $error->message : __('forms-pro::messages.payment_not_completed'),
         );

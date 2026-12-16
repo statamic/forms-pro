@@ -5,12 +5,13 @@ namespace Statamic\FormsPro\Payments\Stripe;
 use Statamic\Contracts\Forms\Form;
 use Statamic\Fields\Field;
 use Statamic\FormsPro\Fieldtypes\StripePayment;
+use Stripe\StripeClient;
 
 class Stripe
 {
     /**
-     * Methods that take days to clear (bank debits and vouchers), and methods that
-     * can't be used when the payment details are collected before the PaymentIntent.
+     * These payment methods take days to clear (eg. bank debits and vouchers), or can't
+     * be used when the payment details are collected before the PaymentIntent exists.
      */
     public const array EXCLUDED_PAYMENT_METHOD_TYPES = [
         'acss_debit',
@@ -29,12 +30,29 @@ class Stripe
 
     public static function configured(): bool
     {
-        return filled(static::publishableKey()) && filled(config('statamic.forms-pro.payments.stripe.secret'));
+        return class_exists(StripeClient::class)
+            && filled(static::publishableKey())
+            && filled(static::secretKey());
     }
 
     public static function publishableKey(): ?string
     {
         return config('statamic.forms-pro.payments.stripe.key');
+    }
+
+    public static function secretKey(): ?string
+    {
+        return config('statamic.forms-pro.payments.stripe.secret');
+    }
+
+    public static function webhookSecret(): ?string
+    {
+        return config('statamic.forms-pro.payments.stripe.webhook_secret');
+    }
+
+    public static function client(): StripeClient
+    {
+        return new StripeClient(['api_key' => static::secretKey()]);
     }
 
     public static function field(Form $form): ?Field

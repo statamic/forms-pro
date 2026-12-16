@@ -12,21 +12,22 @@ use Statamic\Http\Controllers\Controller;
 use Stripe\Event;
 use Stripe\Exception\SignatureVerificationException;
 use Stripe\PaymentIntent;
-use Stripe\StripeClient;
 use Stripe\Webhook;
 use UnexpectedValueException;
 
 class StripeWebhookController extends Controller
 {
-    public function __construct(private StripeClient $stripe, private FinalizePaidSubmission $finalize) {}
+    public function __construct(private FinalizePaidSubmission $finalize) {}
 
     public function __invoke(Request $request)
     {
+        abort_unless(Stripe::configured() && filled(Stripe::webhookSecret()), 404);
+
         try {
             $event = Webhook::constructEvent(
                 $request->getContent(),
                 (string) $request->header('Stripe-Signature'),
-                (string) config('statamic.forms-pro.payments.stripe.webhook_secret'),
+                (string) Stripe::webhookSecret(),
             );
         } catch (UnexpectedValueException|SignatureVerificationException) {
             return response('', 400);
@@ -45,9 +46,9 @@ class StripeWebhookController extends Controller
 
     private function succeeded(string $id): void
     {
-        $paymentIntent = $this->stripe->paymentIntents->retrieve($id, ['expand' => ['payment_method']]);
+        $paymentIntent = Stripe::client()->paymentIntents->retrieve($id, ['expand' => ['payment_method']]);
 
-        if (! $submission = $this->submissionFor($paymentIntent)) {
+        if (! $submission = $this->findSubmissionFromPaymentIntent($paymentIntent)) {
             return;
         }
 
@@ -60,10 +61,10 @@ class StripeWebhookController extends Controller
 
     private function updateStatus(PaymentIntent $paymentIntent, PaymentStatus $status): void
     {
-        $submission = $this->submissionFor($paymentIntent);
+        $submission = $this->findSubmissionFromPaymentIntent($paymentIntent);
 
         if ($submission?->isPartial()) {
-            $this->setStatus($submission, $status);
+            $this->setPaymentStatus($submission, $status);
         }
     }
 
@@ -73,9 +74,9 @@ class StripeWebhookController extends Controller
             return;
         }
 
-        $paymentIntent = $this->stripe->paymentIntents->retrieve($charge->payment_intent);
+        $paymentIntent = Stripe::client()->paymentIntents->retrieve($charge->payment_intent);
 
-        if (! $submission = $this->submissionFor($paymentIntent)) {
+        if (! $submission = $this->findSubmissionFromPaymentIntent($paymentIntent)) {
             return;
         }
 
@@ -91,7 +92,7 @@ class StripeWebhookController extends Controller
         $submission->saveQuietly();
     }
 
-    private function submissionFor(PaymentIntent $paymentIntent): ?Submission
+    private function findSubmissionFromPaymentIntent(PaymentIntent $paymentIntent): ?Submission
     {
         $form = Form::find($paymentIntent->metadata['form'] ?? null);
         $submission = $form?->submission($paymentIntent->metadata['submission_id'] ?? null);
@@ -104,7 +105,7 @@ class StripeWebhookController extends Controller
         return $submission;
     }
 
-    private function setStatus(Submission $submission, PaymentStatus $status): void
+    private function setPaymentStatus(Submission $submission, PaymentStatus $status): void
     {
         $field = Stripe::field($submission->form())->handle();
 

@@ -14,4 +14,3 @@
     <div data-payment-element></div>
     <p data-payment-error role="alert" @unless ($error) hidden @endunless>{{ $error }}</p>
 </div>
-<script src="{{ $payments_js_url }}" defer></script>
