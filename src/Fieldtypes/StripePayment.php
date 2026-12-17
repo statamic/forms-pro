@@ -102,6 +102,10 @@ class StripePayment extends Fieldtype
 
     public function amount(Submission $submission): int
     {
+        if (! $this->isVisible($submission)) {
+            return 0;
+        }
+
         $amount = $this->config('amount_type') === 'field'
             ? $submission->get($this->config('amount_field'))
             : $this->config('amount');
@@ -109,7 +113,7 @@ class StripePayment extends Fieldtype
         return $this->toMinorUnits($amount);
     }
 
-    public function isVisible(Submission $submission): bool
+    private function isVisible(Submission $submission): bool
     {
         $data = $submission->data()->all();
 

@@ -44,9 +44,7 @@ class FinalizePaidSubmission
     {
         $fieldtype = $submission->form()->blueprint()->field($field)->fieldtype();
 
-        $amountOwed = $fieldtype->isVisible($submission) ? $fieldtype->amount($submission) : 0;
-
-        return $payment['amount'] === $amountOwed
+        return $payment['amount'] === $fieldtype->amount($submission)
             && $payment['currency'] === $fieldtype->currency();
     }
 }

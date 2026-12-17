@@ -25,10 +25,6 @@ class RequirePayment
 
         $fieldtype = $field->fieldtype();
 
-        if (! $fieldtype->isVisible($submission)) {
-            return null;
-        }
-
         $amount = $fieldtype->amount($submission);
 
         if ($amount < 0) {
