@@ -500,6 +500,34 @@ class StripePaymentsTest extends TestCase
             ->assertOk();
     }
 
+    #[Test]
+    public function a_fixed_payment_amount_must_be_greater_than_zero()
+    {
+        $this->createForm();
+
+        $this->actingAs(tap(Facades\User::make()->email('admin@example.com')->makeSuper())->save());
+
+        $save = fn ($amount) => $this->patchJson(cp_route('forms.builder.update', 'contact'), [
+            'pages' => [[
+                '_id' => 'one',
+                'sections' => [[
+                    'fields' => [
+                        ['_id' => 'b', 'type' => 'inline', 'handle' => 'payment', 'fieldtype' => 'stripe_payment', 'config' => [
+                            'display' => 'Payment',
+                            'amount_type' => 'fixed',
+                            'amount' => $amount,
+                            'currency' => 'GBP',
+                        ]],
+                    ],
+                ]],
+            ]],
+        ]);
+
+        $save(-5)->assertJsonValidationErrors('b.amount');
+        $save(0)->assertJsonValidationErrors('b.amount');
+        $save(25)->assertOk();
+    }
+
     private function createForm(): Form
     {
         return tap(Facades\Form::make('contact')->title('Contact')->formFields([

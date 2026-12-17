@@ -47,7 +47,7 @@ class StripePayment extends FormFieldtype
             'amount' => [
                 'display' => __('forms-pro::fieldtypes.stripe_payment.config.amount'),
                 'type' => 'float',
-                'validate' => ['nullable', 'required_if:amount_type,fixed'],
+                'validate' => ['nullable', 'required_if:amount_type,fixed', 'gt:0'],
                 'if' => ['amount_type' => 'fixed'],
                 'width' => 50,
             ],
