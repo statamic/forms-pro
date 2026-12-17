@@ -80,6 +80,19 @@ class StripePaymentsTest extends TestCase
     }
 
     #[Test]
+    public function it_rejects_a_negative_amount()
+    {
+        $form = $this->createForm();
+
+        $this->submit(['name' => 'Han Solo', 'email' => 'han@example.com', 'tickets' => -5])
+            ->assertStatus(400)
+            ->assertJsonPath('error.payment', __('forms-pro::messages.payment_amount_negative'));
+
+        $this->assertTrue($form->querySubmissions()->get()->every->isPartial());
+        $this->assertEmpty($this->stripe->requests);
+    }
+
+    #[Test]
     public function it_finalizes_as_normal_when_the_payment_field_is_hidden_by_its_conditions()
     {
         $form = tap(Facades\Form::make('contact')->formFields([

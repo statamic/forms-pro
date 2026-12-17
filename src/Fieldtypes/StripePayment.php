@@ -106,7 +106,7 @@ class StripePayment extends Fieldtype
             ? $submission->get($this->config('amount_field'))
             : $this->config('amount');
 
-        return max(0, $this->toMinorUnits($amount));
+        return $this->toMinorUnits($amount);
     }
 
     public function isVisible(Submission $submission): bool

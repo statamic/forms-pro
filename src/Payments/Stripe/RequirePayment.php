@@ -25,7 +25,19 @@ class RequirePayment
 
         $fieldtype = $field->fieldtype();
 
-        if (! $fieldtype->isVisible($submission) || ! $amount = $fieldtype->amount($submission)) {
+        if (! $fieldtype->isVisible($submission)) {
+            return null;
+        }
+
+        $amount = $fieldtype->amount($submission);
+
+        if ($amount < 0) {
+            throw ValidationException::withMessages([
+                $field->handle() => __('forms-pro::messages.payment_amount_negative'),
+            ]);
+        }
+
+        if ($amount === 0) {
             return null;
         }
 

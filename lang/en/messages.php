@@ -187,6 +187,7 @@ return [
     'twilio_setup_developer' => 'This step needs access to the server, so you may need a developer to do it for you. Once all three are set, reload this page.',
 
     'payment_amount_changed' => 'Your details changed while you were paying, so we\'ve refunded your payment. Please check your details and pay again.',
+    'payment_amount_negative' => 'The amount to pay can\'t be negative.',
     'payment_could_not_be_started' => 'We couldn\'t start your payment. Please try again.',
     'payment_not_completed' => 'Your payment wasn\'t completed. Please try again.',
     'payment_processing' => 'Thanks! Your payment is still being processed. Your submission will be complete once it goes through.',
