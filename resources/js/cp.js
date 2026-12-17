@@ -13,6 +13,8 @@ import MailchimpGroupFieldtype from './components/fieldtypes/MailchimpGroupField
 import MailchimpGroupOptionFieldtype from './components/fieldtypes/MailchimpGroupOptionFieldtype.vue';
 import MailchimpMarketingPermissionsFieldtype from './components/fieldtypes/MailchimpMarketingPermissionsFieldtype.vue';
 import MailchimpMergeFieldFieldtype from './components/fieldtypes/MailchimpMergeFieldFieldtype.vue';
+import StripePaymentFieldtype from './components/fieldtypes/StripePaymentFieldtype.vue';
+import StripePaymentIndexFieldtype from './components/fieldtypes/StripePaymentIndexFieldtype.vue';
 import GoogleSheetsConnector from './components/connections/GoogleSheetsConnector.vue';
 import HubSpotConnector from './components/connections/HubSpotConnector.vue';
 import KitConnector from './components/connections/KitConnector.vue';
@@ -39,6 +41,8 @@ Statamic.booting(() => {
     Statamic.$components.register('mailchimp_group_option-fieldtype', MailchimpGroupOptionFieldtype);
     Statamic.$components.register('mailchimp_marketing_permissions-fieldtype', MailchimpMarketingPermissionsFieldtype);
     Statamic.$components.register('mailchimp_merge_field-fieldtype', MailchimpMergeFieldFieldtype);
+    Statamic.$components.register('stripe_payment-fieldtype', StripePaymentFieldtype);
+    Statamic.$components.register('stripe_payment-fieldtype-index', StripePaymentIndexFieldtype);
 
     Statamic.$components.register('google-sheets-connector', GoogleSheetsConnector);
     Statamic.$components.register('hubspot-connector', HubSpotConnector);

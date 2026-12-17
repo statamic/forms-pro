@@ -689,7 +689,11 @@ class AutomagicFormTest extends TestCase
         $submission = $form->makeSubmission();
         $submission->data(['name' => 'Han Solo'])->asPartial()->save();
 
-        Event::listen(SubmissionFinalizing::class, fn () => redirect('https://checkout.example.com/pay'));
+        Event::listen(SubmissionFinalizing::class, function ($event) {
+            $event->with('payment', ['provider' => 'stripe']);
+
+            return redirect('https://checkout.example.com/pay');
+        });
 
         $this
             ->withSession(["form.{$form->handle()}.partial_submission" => $submission->id()])
@@ -698,6 +702,7 @@ class AutomagicFormTest extends TestCase
             ])
             ->assertOk()
             ->assertJsonPath('redirect', 'https://checkout.example.com/pay')
+            ->assertJsonPath('payment', ['provider' => 'stripe'])
             ->assertSessionMissing('form.contact.partial_submission')
             ->assertSessionMissing('form.contact.submitted');
 

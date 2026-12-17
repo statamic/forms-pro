@@ -185,4 +185,17 @@ return [
     'twilio_setup_key' => 'Create a Standard API Key. Copy the SID and secret straight away, as Twilio won\'t show the secret again.',
     'twilio_setup_env' => 'Copy the key\'s SID and secret into your site\'s :file file, along with your Account SID from the Twilio console dashboard:',
     'twilio_setup_developer' => 'This step needs access to the server, so you may need a developer to do it for you. Once all three are set, reload this page.',
+
+    'payment_amount_changed' => 'Your details changed while you were paying, so we\'ve refunded your payment. Please check your details and pay again.',
+    'payment_amount_negative' => 'The amount to pay can\'t be negative.',
+    'payment_could_not_be_started' => 'We couldn\'t start your payment. Please try again.',
+    'payment_not_completed' => 'Your payment wasn\'t completed. Please try again.',
+    'payment_processing' => 'Thanks! Your payment is still being processed. Your submission will be complete once it goes through.',
+    'payment_processing_heading' => 'Payment processing',
+    'payment_field_only_one' => 'A form can only have one payment field.',
+    'payment_field_last_page' => 'The payment field must be on the last page of the form.',
+    'payment_refund' => 'Refund',
+    'payment_refund_confirmation' => 'Refund :amount to the customer? This can\'t be undone.',
+    'payment_refunded' => 'Payment refunded',
+    'payment_view_in_stripe' => 'View in Stripe',
 ];

@@ -3,6 +3,8 @@
 namespace Statamic\FormsPro;
 
 use Illuminate\Cookie\Middleware\EncryptCookies;
+use Statamic\Events\FormSaving;
+use Statamic\Events\SubmissionFinalizing;
 use Statamic\Facades\Form;
 use Statamic\Fieldtypes\Link;
 use Statamic\FormsPro\AutomagicForms\AutomagicForms;
@@ -14,6 +16,8 @@ use Statamic\FormsPro\FormConnectors\Mailchimp\MailchimpClient;
 use Statamic\FormsPro\FormConnectors\Mailcoach\MailcoachClient;
 use Statamic\FormsPro\FormConnectors\Slack\SlackClient;
 use Statamic\FormsPro\FormConnectors\Twilio\TwilioClient;
+use Statamic\FormsPro\Payments\Stripe\EnsureOnePaymentFieldOnLastPage;
+use Statamic\FormsPro\Payments\Stripe\RequirePayment;
 use Statamic\Providers\AddonServiceProvider;
 
 class ServiceProvider extends AddonServiceProvider
@@ -27,6 +31,11 @@ class ServiceProvider extends AddonServiceProvider
         ],
         'publicDirectory' => 'resources/dist',
         'hotFile' => __DIR__.'/../resources/dist/hot',
+    ];
+
+    protected $listen = [
+        SubmissionFinalizing::class => [RequirePayment::class],
+        FormSaving::class => [EnsureOnePaymentFieldOnLastPage::class],
     ];
 
     protected $formJsDrivers = [

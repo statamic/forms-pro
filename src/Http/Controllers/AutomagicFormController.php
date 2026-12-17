@@ -119,6 +119,7 @@ class AutomagicFormController extends Controller
 
         if ($result->redirect) {
             return [
+                ...$result->data,
                 'redirect' => $result->redirect->getTargetUrl(),
             ];
         }
@@ -165,10 +166,16 @@ class AutomagicFormController extends Controller
             return redirect(AutomagicForms::route('index', ['form' => $form->handle()]));
         }
 
+        $processing = $request->session()->get("form.{$form->handle()}.payment_processing");
+
         return Inertia::render('forms-pro::AutomagicForm/Success', [
             'title' => $form->title(),
-            'heading' => $form->get('automagic_form_success_heading', __('forms-pro::messages.automagic_form_success_heading_default')),
-            'message' => $form->get('automagic_form_success_message', __('forms-pro::messages.automagic_form_success_message_default')),
+            'heading' => $processing
+                ? __('forms-pro::messages.payment_processing_heading')
+                : $form->get('automagic_form_success_heading', __('forms-pro::messages.automagic_form_success_heading_default')),
+            'message' => $processing
+                ? __('forms-pro::messages.payment_processing')
+                : $form->get('automagic_form_success_message', __('forms-pro::messages.automagic_form_success_message_default')),
             'showReset' => (bool) $form->get('automagic_form_show_reset'),
             'resetLabel' => $form->get('automagic_form_reset_label', __('forms-pro::messages.automagic_form_reset_label_default')),
             'resetUrl' => AutomagicForms::route('index', ['form' => $form->handle()]),

@@ -2,7 +2,7 @@
 import { router, Head } from '@statamic/cms/inertia';
 import { PublishContainer, PublishSections, TabProvider, Button } from '@statamic/cms/ui';
 import AutomagicFormLayout from './Layout.vue';
-import { ref, computed, useTemplateRef, nextTick, watch, onMounted, onBeforeUnmount } from 'vue';
+import { ref, computed, useTemplateRef, nextTick, watch, onMounted, onBeforeUnmount, provide } from 'vue';
 import axios from 'axios';
 
 defineOptions({ layout: AutomagicFormLayout });
@@ -30,6 +30,16 @@ const loading = ref<boolean>(false);
 const meta = ref<object>(props.meta);
 const values = ref<object>(props.values);
 const container = useTemplateRef<InstanceType<typeof PublishContainer>>('container');
+
+type PaymentField = {
+    isActive: boolean;
+    prepare: () => Promise<void>;
+    complete: (response: object) => Promise<boolean>;
+};
+
+let paymentField: PaymentField | null = null;
+
+provide('formsProSetPaymentField', (field: PaymentField | null) => (paymentField = field));
 
 const isFirstPage = computed<boolean>(() => props.currentPage.id === props.pages[0].id);
 const allPagesHaveCustomLabels = computed<boolean>(() => props.pages.every((page: Page) => page.display));
@@ -84,14 +94,36 @@ const visit = (url: string): void => {
     router.visit(url);
 };
 
-const submit = () => {
+const submit = async () => {
     loading.value = true;
+
+    const takesPayment = paymentField?.isActive ?? false;
+
+    try {
+        if (takesPayment) await paymentField.prepare();
+    } catch {
+        loading.value = false;
+        return;
+    }
 
     axios
         .post(props.action, toFormData(values.value))
-        .then((response) => {
+        .then(async (response) => {
             container.value.clearDirtyState();
-            nextTick(() => visit(response.data.redirect));
+
+            const redirect = response.data.redirect;
+
+            if (takesPayment) {
+                try {
+                    const redirectingToPayment = await paymentField.complete(response.data);
+
+                    if (redirectingToPayment) return;
+                } catch {
+                    return;
+                }
+            }
+
+            nextTick(() => visit(redirect));
         })
         .catch((error) => {
             const status = error.response?.status;

@@ -98,4 +98,25 @@ return [
 
     ],
 
+    'payments' => [
+
+        /*
+        |----------------------------------------------------------------------
+        | Stripe
+        |----------------------------------------------------------------------
+        |
+        | The Stripe Payment fieldtype lets you take payments in your forms.
+        | It's available in the form builder once the publishable and secret
+        | keys are set. The webhook secret verifies Stripe's webhook events.
+        |
+        */
+
+        'stripe' => [
+            'key' => env('FORMS_PRO_STRIPE_KEY'),
+            'secret' => env('FORMS_PRO_STRIPE_SECRET'),
+            'webhook_secret' => env('FORMS_PRO_STRIPE_WEBHOOK_SECRET'),
+        ],
+
+    ],
+
 ];
